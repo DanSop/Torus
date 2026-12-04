@@ -73,17 +73,17 @@ endif
 
 KERNEL_DIR := firmware/third_party/FreeRTOS-Kernel
 
-# The board file sets these variables: CPU_FLAGS, BOARD_DIR, BOARD_DEFINES, BOARD_SOURCES, VENDOR_SOURCES,
-# VENDOR_INCLUDES, KERNEL_PORT_DIR and LINKER_SCRIPT
-include firmware/bsp/$(BOARD)/Bsp_Board.mk
+# The board file sets these variables: CPU_FLAGS, BOARD_DIR, BOARD_INCLUDES, BOARD_DEFINES, BOARD_SOURCES,
+# VENDOR_SOURCES, VENDOR_INCLUDES, KERNEL_PORT_DIR and LINKER_SCRIPT
+include firmware/bsp/$(BOARD)/config/Bsp_Board.mk
 
 APP_SOURCES := \
-    firmware/app/App_Main.c \
-    firmware/app/App_SystemStartup.c \
-    firmware/app/App_TaskRegistry.c \
-    firmware/app/App_ConsoleTask.c \
-    firmware/app/App_ConsoleCommands.c \
-    firmware/app/App_HeartbeatTask.c
+    firmware/app/main/App_Main.c \
+    firmware/app/startup/App_SystemStartup.c \
+    firmware/app/startup/App_TaskRegistry.c \
+    firmware/app/console/App_ConsoleTask.c \
+    firmware/app/console/App_ConsoleCommands.c \
+    firmware/app/heartbeat/App_HeartbeatTask.c
 
 SERVICE_SOURCES := \
     firmware/services/cli/Srv_Cli.c \
@@ -128,6 +128,7 @@ DEFINES :=
 # that it is allowed to depend on. The application code and the service code have no include path to the
 # vendor drivers
 
+APP_INCLUDES     := -Ifirmware/app/main -Ifirmware/app/startup -Ifirmware/app/console -Ifirmware/app/heartbeat
 CONFIG_INCLUDES  := -Ifirmware/config
 UTIL_INCLUDES    := -Ifirmware/util
 BSP_INCLUDES     := -Ifirmware/bsp/include
@@ -135,16 +136,16 @@ KERNEL_INCLUDES  := -isystem $(KERNEL_DIR)/include -isystem $(KERNEL_PORT_DIR)
 OSAL_INCLUDES    := -Ifirmware/osal -Ifirmware/osal/freertos $(KERNEL_INCLUDES)
 SERVICE_INCLUDES := -Ifirmware/services/cli -Ifirmware/services/log -Ifirmware/services/version
 
-$(OBJ_DIR)/firmware/app/%.o:      INCLUDES := -Ifirmware/app $(CONFIG_INCLUDES) $(SERVICE_INCLUDES) \
+$(OBJ_DIR)/firmware/app/%.o:      INCLUDES := $(APP_INCLUDES) $(CONFIG_INCLUDES) $(SERVICE_INCLUDES) \
                                                 $(OSAL_INCLUDES) $(BSP_INCLUDES) $(UTIL_INCLUDES)
 $(OBJ_DIR)/firmware/services/%.o: INCLUDES := $(SERVICE_INCLUDES) $(CONFIG_INCLUDES) $(OSAL_INCLUDES) \
                                                 $(UTIL_INCLUDES)
 $(OBJ_DIR)/firmware/osal/%.o:     INCLUDES := $(OSAL_INCLUDES) $(CONFIG_INCLUDES)
 $(OBJ_DIR)/firmware/util/%.o:     INCLUDES := $(UTIL_INCLUDES)
-$(OBJ_DIR)/firmware/bsp/%.o:      INCLUDES := $(BSP_INCLUDES) -I$(BOARD_DIR) $(CONFIG_INCLUDES) \
+$(OBJ_DIR)/firmware/bsp/%.o:      INCLUDES := $(BSP_INCLUDES) $(BOARD_INCLUDES) $(CONFIG_INCLUDES) \
                                                 $(UTIL_INCLUDES) $(VENDOR_INCLUDES)
 $(OBJ_DIR)/firmware/bsp/%.o:      DEFINES  := $(BOARD_DEFINES)
-$(OBJ_DIR)/firmware/third_party/%.o:       INCLUDES := $(VENDOR_INCLUDES) $(KERNEL_INCLUDES) -I$(BOARD_DIR) \
+$(OBJ_DIR)/firmware/third_party/%.o:       INCLUDES := $(VENDOR_INCLUDES) $(KERNEL_INCLUDES) $(BOARD_INCLUDES) \
                                                 $(CONFIG_INCLUDES)
 $(OBJ_DIR)/firmware/third_party/%.o:       DEFINES  := $(BOARD_DEFINES)
 $(OBJ_DIR)/firmware/third_party/%.o:       WARNINGS := -w
@@ -165,7 +166,7 @@ compile_entry     = {"directory":"$(CURDIR)","file":"$(1)","arguments":[$(call c
 IMAGE := $(BUILD_DIR)/$(IMAGE_NAME)
 
 # The vendor code is not formatted
-FORMAT_FILES := $(filter-out firmware/third_party/%,$(wildcard firmware/*/*.[ch] firmware/*/*/*.[ch]))
+FORMAT_FILES := $(filter-out firmware/third_party/%,$(wildcard firmware/*/*.[ch] firmware/*/*/*.[ch] firmware/*/*/*/*.[ch]))
 
 .PHONY: all build flash clean format format-check check release release-ready checksums help FORCE
 .DEFAULT_GOAL := all
@@ -173,7 +174,7 @@ FORMAT_FILES := $(filter-out firmware/third_party/%,$(wildcard firmware/*/*.[ch]
 all build: $(IMAGE).elf $(DATABASE)
 
 # Everything is rebuilt when the flags or the source lists change
-$(OBJECTS): Makefile firmware/bsp/$(BOARD)/Bsp_Board.mk
+$(OBJECTS): Makefile firmware/bsp/$(BOARD)/config/Bsp_Board.mk
 
 $(OBJ_DIR)/%.o: %.c
 	@mkdir -p $(dir $@)

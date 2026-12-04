@@ -25,7 +25,7 @@ service code cannot include a vendor header.
 
 ## Tasks
 
-All tasks are statically allocated and defined in one task table in `firmware/app/App_TaskRegistry.c`. The priority and
+All tasks are statically allocated and defined in one task table in `firmware/app/startup/App_TaskRegistry.c`. The priority and
 the stack size of every task are set together in `firmware/config/Cfg_Tasks.h`, so the whole system is sized in
 one place. The kernel is configured in `firmware/config/FreeRTOSConfig.h`.
 

@@ -9,7 +9,9 @@ CPU_FLAGS := -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb
 
 KERNEL_PORT_DIR := $(KERNEL_DIR)/portable/GCC/ARM_CM7/r0p1
 
-LINKER_SCRIPT := $(BOARD_DIR)/stm32h743zi_flash.ld
+BOARD_INCLUDES := -I$(BOARD_DIR)/core -I$(BOARD_DIR)/drivers -I$(BOARD_DIR)/config
+
+LINKER_SCRIPT := $(BOARD_DIR)/config/stm32h743zi_flash.ld
 
 # USE_PWR_LDO_SUPPLY tells the vendor startup code which regulator to select before any clock is changed.
 # USER_VECT_TAB_ADDRESS makes SystemInit write the vector table address so that it does not rely on the reset
@@ -21,12 +23,12 @@ BOARD_DEFINES := \
     -DUSER_VECT_TAB_ADDRESS
 
 BOARD_SOURCES := \
-    $(BOARD_DIR)/Bsp_Mcu.c \
-    $(BOARD_DIR)/Bsp_Interrupts.c \
-    $(BOARD_DIR)/Bsp_HalTick.c \
-    $(BOARD_DIR)/Bsp_Syscalls.c \
-    $(BOARD_DIR)/Bsp_Led.c \
-    $(BOARD_DIR)/Bsp_Uart.c
+    $(BOARD_DIR)/core/Bsp_Mcu.c \
+    $(BOARD_DIR)/core/Bsp_Interrupts.c \
+    $(BOARD_DIR)/core/Bsp_HalTick.c \
+    $(BOARD_DIR)/core/Bsp_Syscalls.c \
+    $(BOARD_DIR)/drivers/Bsp_Led.c \
+    $(BOARD_DIR)/drivers/Bsp_Uart.c
 
 VENDOR_INCLUDES := \
     -isystem $(HAL_DIR)/Inc \
