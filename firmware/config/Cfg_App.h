@@ -18,7 +18,7 @@
 
 #define CFG_LOG_LINE_SIZE 160U ///< The longest log line in bytes. Longer lines are cut
 
-#define CFG_CLI_PROMPT_NAME   "torus" ///< The name in the prompt. The firmware version follows it
+#define CFG_CLI_PROMPT_NAME   "Torus" ///< The name in the prompt. The firmware version follows it
 #define CFG_CLI_LINE_SIZE     128U    ///< The longest command line in bytes, including the terminator
 #define CFG_CLI_HISTORY_DEPTH 8U      ///< The number of command lines that are remembered for the up and down keys
 #define CFG_CLI_ARGS_MAX      8U      ///< The largest number of words in one command line, including the command name

@@ -143,7 +143,7 @@ bool App_ConsoleTask_Init(void)
     if (!Osal_MutexCreate(&g_lock)) return false;
     if (!Osal_SemCreate(&g_rxSem)) return false;
 
-    snprintf(g_prompt, sizeof(g_prompt), "%s %s> ", CFG_CLI_PROMPT_NAME, version->string);
+    snprintf(g_prompt, sizeof(g_prompt), "%s-v%s> ", CFG_CLI_PROMPT_NAME, version->string);
 
     commands = App_ConsoleCommands_Get(&commandCount);
     Srv_Cli_Init(g_prompt, commands, commandCount, App_ConsoleTask_Write);
