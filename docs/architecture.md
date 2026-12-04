@@ -4,7 +4,7 @@
 
 | Folder | Contents |
 |---|---|
-| `firmware/app` | The code for what this firmware does. This includes its tasks, its boot sequence and its console commands. |
+| `firmware/app` | The application code. It contains the tasks, the boot sequence and the console commands. |
 | `firmware/services` | Reusable building blocks that do not contain any hardware-specific code. |
 | `firmware/osal` | The operating system layer. It provides tasks, time, mutexes and semaphores through `os.h`. |
 | `firmware/bsp` | The drivers. They are used through board-independent headers and each board has its own folder. |
