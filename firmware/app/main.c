@@ -2,7 +2,7 @@
 /// @brief Entry point of the firmware. It brings up the board, creates the startup task and starts the scheduler
 
 // Application
-#include "task_table.h"
+#include "startup.h"
 
 // OS layer
 #include "os.h"
@@ -21,8 +21,8 @@ int main(void)
 
     os_init(system_fault, system_clock_hz());
 
-    // The startup task brings up everything else once the scheduler is running
-    if (!task_table_start(TASK_STARTUP))
+    // The startup task initialises and creates every other task once the scheduler is running
+    if (!startup_create())
     {
         system_fault();
     }

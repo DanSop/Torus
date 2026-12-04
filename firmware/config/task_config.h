@@ -3,7 +3,8 @@
 ///
 /// A task with a higher priority number runs first, and the highest usable priority is OS_PRIORITY_MAX. Stack
 /// sizes are given in words of 4 bytes. The `tasks` console command shows how much of each stack has never been
-/// used. Check that value before changing a stack size. The tasks are created from the table in task_table.c
+/// used. Check that value before changing a stack size. The startup task is created by startup.c and the other
+/// tasks are created from the table in task_table.c
 
 #ifndef TASK_CONFIG_H_
 #define TASK_CONFIG_H_

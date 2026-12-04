@@ -13,9 +13,19 @@
 // Board support
 #include "led.h"
 
+// Standard library
+#include <stdbool.h>
+
 // ---- Public functions ----
 
-void heartbeat_task(void *argument)
+bool heartbeat_task_init(void)
+{
+    led_init();
+
+    return true;
+}
+
+void heartbeat_task_run(void *argument)
 {
     for (;;)
     {

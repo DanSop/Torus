@@ -10,6 +10,7 @@
 // Services
 #include "cli.h"
 #include "log.h"
+#include "version.h"
 
 // OS layer
 #include "os.h"
@@ -87,11 +88,12 @@ static void handle_byte(char value)
 
 // ---- Public functions ----
 
-bool console_init(void)
+bool console_task_init(void)
 {
     const cli_command_t *commands = NULL;
     size_t commandCount           = 0U;
 
+    if (!uart_init()) return false;
     if (!os_mutex_create(&g_lock)) return false;
     if (!os_sem_create(&g_rxSem)) return false;
 
@@ -103,9 +105,12 @@ bool console_init(void)
     return true;
 }
 
-void console_task(void *argument)
+void console_task_run(void *argument)
 {
-    uint8_t value = 0U;
+    const version_info_t *version = version_get();
+    uint8_t value                 = 0U;
+
+    cli_printf("\nTorus %s %s\n", version->string, version->board);
 
     os_mutex_lock(&g_lock);
     cli_start();

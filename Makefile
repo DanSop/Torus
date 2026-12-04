@@ -20,6 +20,10 @@ OBJCOPY := arm-none-eabi-objcopy
 
 MAKEFLAGS += --no-print-directory
 
+empty :=
+space := $(empty) $(empty)
+comma := ,
+
 # Setting V=1 shows the full command line of every step
 ifeq ($(V),1)
 Q :=
@@ -148,6 +152,16 @@ $(OBJ_DIR)/firmware/third_party/%.o:       WARNINGS := -w
 # ---- Targets ----
 
 ELF   := $(OBJ_DIR)/$(PROJECT).elf
+
+# The compile database lets editors such as clangd use the same flags as the build. Each compile step writes its
+# own entry next to its object file, and the database collects the entries of all C files
+DATABASE  := $(BUILD_DIR)/compile_commands.json
+C_OBJECTS := $(patsubst %,$(OBJ_DIR)/%.o,$(basename $(filter %.c,$(SOURCES))))
+
+# Turns a compile command into one database entry. The shell quotes are removed and the double quotes are escaped,
+# so that each word of the command becomes one JSON string
+compile_arguments = $(subst $(space),$(comma),$(foreach word,$(subst ',,$(1)),"$(subst ",\",$(word))"))
+compile_entry     = {"directory":"$(CURDIR)","file":"$(1)","arguments":[$(call compile_arguments,$(2))]}
 IMAGE := $(BUILD_DIR)/$(IMAGE_NAME)
 
 # The vendor code is not formatted
@@ -156,7 +170,7 @@ FORMAT_FILES := $(filter-out firmware/third_party/%,$(wildcard firmware/*/*.[ch]
 .PHONY: all build flash clean format format-check check release release-ready checksums help FORCE
 .DEFAULT_GOAL := all
 
-all build: $(IMAGE).elf
+all build: $(IMAGE).elf $(DATABASE)
 
 # Everything is rebuilt when the flags or the source lists change
 $(OBJECTS): Makefile firmware/bsp/$(BOARD)/board.mk
@@ -165,11 +179,15 @@ $(OBJ_DIR)/%.o: %.c
 	@mkdir -p $(dir $@)
 	@echo "CC  $<"
 	$(Q)$(CC) $(CFLAGS) $(DEFINES) $(WARNINGS) $(INCLUDES) -MD -MP -c $< -o $@
+	@printf '%s\n' '$(call compile_entry,$<,$(CC) $(CFLAGS) $(DEFINES) $(WARNINGS) $(INCLUDES) -c $< -o $@)' > $@.json
 
 $(OBJ_DIR)/%.o: %.s
 	@mkdir -p $(dir $@)
 	@echo "AS  $<"
 	$(Q)$(CC) $(CPU_FLAGS) -c $< -o $@
+
+$(DATABASE): $(C_OBJECTS)
+	@{ echo "["; cat $(addsuffix .json,$(C_OBJECTS)) | sed '$$!s/$$/,/'; echo "]"; } > $@
 
 $(ELF): $(OBJECTS) $(LINKER_SCRIPT)
 	@echo "LD  $@"
