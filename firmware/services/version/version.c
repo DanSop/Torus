@@ -16,7 +16,6 @@ static const version_info_t g_version = {
     .isDirty    = (VERSION_IS_DIRTY != 0),
     .isRelease  = (VERSION_IS_RELEASE != 0),
     .board      = TORUS_BOARD_NAME,
-    .buildType  = TORUS_BUILD_TYPE,
     .compiler   = "arm-none-eabi-gcc " __VERSION__,
 };
 

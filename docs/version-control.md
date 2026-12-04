@@ -19,12 +19,12 @@ The build combines `VERSION` with the git state. The firmware prints the result 
 | Any other commit | `0.4.0+g1a2b3c4` | `torus-<board>-v0.4.0-g1a2b3c4` |
 | Uncommitted changes | `0.4.0+g1a2b3c4.dirty` | `torus-<board>-v0.4.0-g1a2b3c4-dirty` |
 
-A debug build adds `-debug` to the image name. Only a clean tree on its tag carries the plain number, so an image
+Only a clean tree on its tag carries the plain number, so an image
 that says `0.4.0` is that release and nothing else.
 
 ## Checks
 
-`build check` verifies the formatting and builds debug and release with warnings as errors. Run it before sharing
+`build check` verifies the formatting and builds with warnings as errors. Run it before sharing
 a commit. There is no hosted CI.
 
 ## Releases
@@ -35,7 +35,7 @@ git tag -a v0.4.0 -m "Console command history and completion"
 ```
 
 `release` refuses a dirty tree or a commit that is not tagged `v<VERSION>`, runs `check`, and writes `SHA256SUMS`
-next to the images in `out/release/`. The tag messages take the place of a changelog: `git tag -n` lists them.
+next to the images in `build/`. The tag messages take the place of a changelog: `git tag -n` lists them.
 
 ## Vendor code
 

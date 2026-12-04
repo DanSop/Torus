@@ -1,10 +1,10 @@
 # Torus
 
-Torus is a base for embedded firmware projects. It provides a layered FreeRTOS application with a serial
-console, and it is built with GNU Make and the Arm GNU Toolchain.
+Torus is a base for embedded firmware projects for various research and test applications. It provides a layered FreeRTOS application with a serial
+console and it is built with GNU Make and the Arm GNU Toolchain.
 
-The code that depends on a board is kept in one folder, so the same base can be used for other hardware. The
-board it supports today is the ST NUCLEO-H743ZI.
+The code that depends on a board is kept in one folder therefore the same base can be used for other hardware if desired. The
+board it supports are shown in the bsp section.
 
 ## Getting started
 
@@ -19,16 +19,16 @@ cd Torus
 
 `build.bat` on Windows and `build.sh` on Linux take the same commands:
 
-| Command | What it does |
+| Command | Resulting Output |
 |---|---|
-| `build [debug\|release]` | Build the firmware. The default is `debug` |
-| `flash [debug\|release]` | Build, then program the board |
-| `clean` | Remove the `build` and `out` folders |
-| `format` | Format the sources |
-| `check` | Check formatting, then build debug and release |
-| `release` | Run `check`, then checksum the release image of a tagged commit |
+| `build` | Build the firmware |
+| `flash` | Build and then program the board |
+| `clean` | Remove the `build` folder |
+| `format` | Format the files using clang |
+| `check` | Check formatting and then build with warnings as errors |
+| `release` | Run `check` and then checksum the image of a tagged commit |
 
-Images are written to `out/<type>/`.
+Images are written to the `build` folder.
 
 ## Repository
 

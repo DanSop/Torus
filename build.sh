@@ -6,6 +6,5 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 COMMAND="${1:-build}"
-TYPE="${2:-debug}"
 
-make -j"$(nproc)" BUILD="$TYPE" "$COMMAND"
+make -j"$(nproc)" "$COMMAND"

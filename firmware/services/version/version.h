@@ -25,7 +25,6 @@ typedef struct version_info
     bool isDirty;           ///< Built with uncommitted changes
     bool isRelease;         ///< Built from a clean tree on the tag of this version
     const char *board;
-    const char *buildType; ///< "debug" or "release"
     const char *compiler;
 } version_info_t;
 

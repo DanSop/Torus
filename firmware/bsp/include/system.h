@@ -21,7 +21,7 @@ _Noreturn void system_reset(void);
 
 /// @brief Stops the firmware: fault LED on, the reason on the console UART, then halt or reset
 ///
-/// A debug build halts so the state can be inspected with a debugger. A build with FAULT_RESET_ENABLE resets
+/// It then halts, so the state can be inspected with a debugger. A build with FAULT_RESET_ENABLE resets instead
 /// @param[in] reason Short text for the console, without a line ending
 /// @note Safe from any context, including interrupt handlers and before the drivers are initialised
 _Noreturn void system_fault(const char *reason);

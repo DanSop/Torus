@@ -44,7 +44,7 @@ cd Torus
 ./build.sh build            # Windows: build.bat build
 ```
 
-Object files go to `build/` and the images to `out/<type>/`. `./build.sh help` lists the other commands.
+The images are written to the `build` folder, with the object files below it. `./build.sh help` lists the other commands.
 
 ## Flash
 

@@ -32,7 +32,6 @@ static cli_status_t run_version(int argc, char *argv[])
 
     cli_printf("Torus %s\n", version->string);
     cli_printf("board     %s\n", version->board);
-    cli_printf("build     %s\n", version->buildType);
     cli_printf("branch    %s\n", version->gitBranch);
     cli_printf("commit    %s %s\n", version->gitHash, version->commitDate);
     cli_printf("compiler  %s\n", version->compiler);

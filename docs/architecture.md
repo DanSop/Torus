@@ -46,8 +46,8 @@ overwriting data.
 ## Faults
 
 CPU faults, failed kernel assertions, stack overflows and failed startup stages all end in `system_fault()`. It
-turns the fault LED on and prints the reason on the console. A debug build then halts for the debugger; a release
-build resets.
+turns the fault LED on and prints the reason on the console. It then halts for the debugger, or
+resets when `FAULT_RESET_ENABLE` is set in `config/config.h`.
 
 ## Adding things
 

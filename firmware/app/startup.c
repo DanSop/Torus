@@ -58,7 +58,7 @@ static bool init_console(void)
     if (!console_init()) return false;
     if (!task_table_start(TASK_CONSOLE)) return false;
 
-    cli_printf("\nTorus %s %s %s\n", version->string, version->buildType, version->board);
+    cli_printf("\nTorus %s %s\n", version->string, version->board);
     LOG_INFO(LOG_TAG, "console ready");
 
     return true;
