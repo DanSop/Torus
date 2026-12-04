@@ -16,7 +16,7 @@ ifeq ($(filter $(BUILD),debug release),)
 $(error BUILD must be debug or release)
 endif
 
-BUILD_DIR := build/$(BUILD)
+BUILD_DIR := build/$(BOARD)/$(BUILD)
 OUT_DIR   := out/$(BUILD)
 
 CC      := arm-none-eabi-gcc
@@ -162,10 +162,13 @@ FORMAT_FILES := $(wildcard firmware/*/*.[ch] firmware/*/*/*.[ch])
 
 all build: $(IMAGE).elf
 
+# A change of flags or source lists rebuilds everything
+$(OBJECTS): Makefile firmware/bsp/$(BOARD)/board.mk
+
 $(BUILD_DIR)/%.o: %.c
 	@mkdir -p $(dir $@)
 	@echo "CC  $<"
-	$(Q)$(CC) $(CFLAGS) $(DEFINES) $(WARNINGS) $(INCLUDES) -MMD -MP -c $< -o $@
+	$(Q)$(CC) $(CFLAGS) $(DEFINES) $(WARNINGS) $(INCLUDES) -MD -MP -c $< -o $@
 
 $(BUILD_DIR)/%.o: %.s
 	@mkdir -p $(dir $@)
@@ -179,7 +182,7 @@ $(ELF): $(OBJECTS) $(LINKER_SCRIPT)
 # The image under its versioned name, with .bin, .hex and .map next to it. Images of earlier versions go
 $(IMAGE).elf: $(ELF)
 	@mkdir -p $(OUT_DIR)
-	@rm -f $(OUT_DIR)/$(PROJECT)-* $(OUT_DIR)/SHA256SUMS
+	@rm -f $(OUT_DIR)/$(PROJECT)-$(BOARD)-* $(OUT_DIR)/SHA256SUMS
 	@cp $(ELF) $(IMAGE).elf
 	@cp $(BUILD_DIR)/$(PROJECT).map $(IMAGE).map
 	@$(OBJCOPY) -O binary $(ELF) $(IMAGE).bin
