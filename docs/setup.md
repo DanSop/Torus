@@ -45,12 +45,12 @@ cd Torus
 ./build.sh build            # Windows: build.bat build
 ```
 
-The images are written to the `build` folder and the object files are placed below it. Run `./build.sh help` to
+The images are written to the `build` folder and the object files are placed below it. Run `./build.sh help` (or `build.bat help`) to
 list the other commands.
 
 ## Flash
 
-Connect the ST-LINK USB port of the board and run `./build.sh flash`. This command programs the image over SWD,
+Connect the ST-LINK USB port of the board and run `./build.sh flash` (or `build.bat flash` on Windows). This command programs the image over SWD,
 verifies it and then resets the board. After the reset the green LED blinks once every second.
 
 ## Console

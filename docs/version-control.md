@@ -33,7 +33,7 @@ A release is made by tagging the commit and then running the `release` command:
 
 ```sh
 git tag -a v0.4.0 -m "Console command history and completion"
-./build.sh release
+./build.sh release        # Windows: build.bat release
 ```
 
 The `release` command stops if the tree has uncommitted changes or if the commit is not tagged `v<VERSION>`.
@@ -51,7 +51,7 @@ cd third_party/<name>
 git fetch --tags
 git checkout <new tag>
 cd ../..
-./build.sh check
+./build.sh check          # Windows: build.bat check
 git add third_party/<name>
 git commit -m "Update <name> to <new tag>"
 ```
