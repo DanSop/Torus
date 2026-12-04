@@ -1,7 +1,7 @@
 /// @file
 /// @brief Configuration the vendor HAL reads: which modules are built and the board's clock values
 ///
-/// The HAL includes this file by name. Enabling a module here also needs its source file in board.cmake
+/// The HAL includes this file by name. Enabling a module here also needs its source file in board.mk
 
 #ifndef STM32H7XX_HAL_CONF_H_
 #define STM32H7XX_HAL_CONF_H_

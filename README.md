@@ -1,7 +1,7 @@
 # Torus
 
 Embedded firmware for an STM32H7 development board. It is a layered FreeRTOS application with a serial console,
-built with CMake and the Arm GNU Toolchain.
+built with GNU Make and the Arm GNU Toolchain.
 
 ## Getting started
 
@@ -18,12 +18,12 @@ cd Torus
 
 | Command | What it does |
 |---|---|
-| `build [debug\|release]` | Configure and build. The default is `debug` |
+| `build [debug\|release]` | Build the firmware. The default is `debug` |
 | `flash [debug\|release]` | Build, then program the board |
 | `clean` | Remove the `build` and `out` folders |
 | `format` | Format the sources |
 | `check` | Check formatting, then build debug and release |
-| `release` | Run `check`, then verify and checksum the release image |
+| `release` | Run `check`, then checksum the release image of a tagged commit |
 
 Images are written to `out/<type>/`.
 
@@ -33,7 +33,6 @@ Images are written to `out/<type>/`.
 |---|---|
 | `firmware/` | The firmware source |
 | `third_party/` | Vendor code, as git submodules |
-| `cmake/` | Toolchain file and build helper scripts |
 | `docs/` | Documentation |
 
 ## Documentation
