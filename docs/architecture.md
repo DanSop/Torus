@@ -1,11 +1,11 @@
 # Architecture
 
-This document describes the structure of the firmware and how to extend it.
+This document describes the generic structure of the firmware for reference.
 
 ## Layers
 
-The firmware is divided into layers. Each layer has a defined responsibility and depends only on the layers
-beneath it.
+The firmware is divided into different layers. Each layer has a defined responsibility and depends only on the layers
+beneath it (for the most part, there may be exceptions).
 
 | Layer | Folder | Responsibility |
 |---|---|---|
@@ -17,50 +17,49 @@ beneath it.
 | Configuration | `firmware/config` | Contains the feature switches, the task sizing and the kernel configuration. |
 
 The application depends on the services, the OS abstraction and the board support interfaces. The services depend
-only on the OS abstraction. Vendor driver headers are included only within a board folder, and the kernel is
+only on the OS abstraction. Vendor driver headers are included only within a board folder and the kernel is
 called only from within the OS abstraction.
 
-The build enforces this separation. Each layer is compiled with its own set of include paths, so application and
+The build enforces this separation. Each layer is compiled with its own set of include paths so application and
 service code cannot include a vendor header.
-
-Drivers use the vendor HAL by default. Where an interrupt handler must be kept short, a driver uses the vendor LL
-functions instead. A given peripheral is controlled through either the HAL or the LL functions, but not both.
-
-## Startup
-
-`main` configures the system clocks, creates the startup task and starts the scheduler. The startup task runs at
-the highest priority and initialises the system in three stages: drivers, console and application. After the
-final stage completes, the startup task deletes itself. If a stage fails, the firmware stops.
 
 ## Tasks
 
-All tasks are defined in a single table in `app/task_table.c`. Task priorities and stack sizes are defined in
-`config/task_config.h`. Task memory is statically allocated. The `tasks` console command reports the minimum
-amount of free stack that each task has had since startup.
+Each task is defined in the task table in `firmware/app/task_table.c`. The priority and the stack size of each task
+are set in `firmware/config/task_config.h`. The kernel is configured in `firmware/config/FreeRTOSConfig.h`.
 
-## Console
-
-The UART driver buffers data in both directions and is independent of the kernel. The console task passes received
-bytes to the line editor, which passes each completed line to the command interpreter. Log output from all tasks
-is written to the same terminal. A log message that arrives while a command is being typed is printed above the
-prompt, and the partially typed command is then redrawn.
+| Task | Purpose |
+|---|---|
+| Startup | Initialises the drivers, the console and the application tasks in order and then deletes itself. |
+| Console | Reads the UART and runs the command line. It also writes the log output of all tasks to the terminal. |
+| Heartbeat | Toggles the heartbeat LED to show that the scheduler is running. |
 
 ## Memory
 
-The firmware does not use a heap. All kernel objects are statically allocated, and the C library allocator is
-configured to fail every request. The kernel checks each task stack for overflow. The main stack is located at the
-lowest address of the RAM region, so a main stack overflow causes a fault rather than corrupting data.
+The memory layout of a board is defined in its linker script. Each build also writes a map file next to the image
+in the `build` folder, which lists the address and the size of every symbol.
 
-## Fault handling
-
-Unrecoverable errors, such as a failed kernel assertion, a task stack overflow or a failed startup stage, stop the
-firmware in `system_fault()` with the fault LED on. The cause is then examined with a debugger.
-
-## Extending the firmware
-
-| To add | Required changes |
+| Region | Contents |
 |---|---|
-| A console command | Add a handler function and a table entry in `app/commands.c`. |
-| A task | Add an identifier in `app/task_table.h`, a priority and a stack size in `config/task_config.h`, and a table entry in `app/task_table.c`. Start the task from the appropriate stage in `app/startup.c`. |
-| A driver | Add the interface header to `bsp/include` and the implementation to the board folder. Add the source file to `board.mk`. |
-| A board | Copy an existing board folder, adapt it to the new hardware and build with `BOARD=<folder>`. |
+| Flash | The vector table, the code, the constant data and the initial values of the initialised data. |
+| RAM | The main stack, the initialised data and the zero-initialised data, which includes the task stacks. |
+
+The firmware does not use a heap. All kernel objects and all task stacks are statically allocated. The main stack
+is used by `main` and by the interrupt handlers. It is located at the lowest address of the RAM region so that an
+overflow causes a fault and does not corrupt data.
+
+## Boards
+
+All board-specific code is located in one folder per board under `firmware/bsp`. The rest of the firmware uses a
+board only through the interfaces in `firmware/bsp/include`.
+
+| File | Contents |
+|---|---|
+| `board.h` | The pins, the peripherals and the interrupt priorities of the board. |
+| `board.mk` | The CPU flags, the source files of the board and the vendor files that it requires. |
+| `system.c` | The clock configuration and the system reset. |
+| Linker script | The memory regions and the placement of the sections. |
+| `stm32h7xx_hal_conf.h` | The configuration of the vendor HAL. |
+
+The supported board is the ST NUCLEO-H743ZI, in the folder `firmware/bsp/nucleo_h743zi`. Its linker script is
+`stm32h743zi_flash.ld`. To add a board, copy an existing board folder, adapt it and build with `BOARD=<folder>`.
