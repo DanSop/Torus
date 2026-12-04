@@ -1,0 +1,54 @@
+/// @file
+/// @brief NUCLEO-H743ZI wiring: which pin, peripheral and interrupt does which job
+///
+/// Private to this board folder. The drivers here name things by their job, so a new board is a new folder with
+/// its own copy of this file
+
+#ifndef BOARD_H_
+#define BOARD_H_
+
+// Vendor HAL
+#include "stm32h7xx_hal.h"
+
+/// Green LD1
+#define BOARD_LED_HEARTBEAT_PORT GPIOB
+#define BOARD_LED_HEARTBEAT_PIN  GPIO_PIN_0
+
+/// Red LD3
+#define BOARD_LED_FAULT_PORT GPIOB
+#define BOARD_LED_FAULT_PIN  GPIO_PIN_14
+
+#define BOARD_LED_CLOCK_ENABLE() __HAL_RCC_GPIOB_CLK_ENABLE()
+
+/// USART3 is wired to the ST-LINK virtual COM port
+#define BOARD_CONSOLE_USART               USART3
+#define BOARD_CONSOLE_BAUD                115200U
+#define BOARD_CONSOLE_IRQ                 USART3_IRQn
+#define BOARD_CONSOLE_IRQ_HANDLER         USART3_IRQHandler
+#define BOARD_CONSOLE_PORT                GPIOD
+#define BOARD_CONSOLE_TX_PIN              GPIO_PIN_8
+#define BOARD_CONSOLE_RX_PIN              GPIO_PIN_9
+#define BOARD_CONSOLE_PIN_FUNCTION        GPIO_AF7_USART3
+#define BOARD_CONSOLE_CLOCK_ENABLE()      __HAL_RCC_USART3_CLK_ENABLE()
+#define BOARD_CONSOLE_PORT_CLOCK_ENABLE() __HAL_RCC_GPIOD_CLK_ENABLE()
+
+/// TIM6 drives the HAL millisecond tick, because SysTick belongs to the RTOS
+#define BOARD_TICK_TIMER                TIM6
+#define BOARD_TICK_IRQ                  TIM6_DAC_IRQn
+#define BOARD_TICK_IRQ_HANDLER          TIM6_DAC_IRQHandler
+#define BOARD_TICK_TIMER_CLOCK_ENABLE() __HAL_RCC_TIM6_CLK_ENABLE()
+
+/// Interrupt priorities, 0 is the most urgent. A handler that calls the RTOS must not be more urgent than
+/// the syscall limit set in FreeRTOSConfig.h
+#define BOARD_CONSOLE_IRQ_PRIORITY 6U
+
+/// @brief Console UART interrupt. The vector table in the vendor startup file refers to it by name
+void BOARD_CONSOLE_IRQ_HANDLER(void);
+
+/// @brief HAL tick timer interrupt, once a millisecond
+void BOARD_TICK_IRQ_HANDLER(void);
+
+/// @brief Entry for every fault the CPU reports. Ends in system_fault()
+void HardFault_Handler(void);
+
+#endif // BOARD_H_

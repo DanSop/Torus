@@ -1,0 +1,41 @@
+/// @file
+/// @brief FreeRTOS storage types behind os.h
+///
+/// The only place where kernel types cross into the rest of the firmware. Code outside the OS layer treats
+/// these as opaque blocks of memory and reaches the kernel through os.h
+
+#ifndef OS_PORT_H_
+#define OS_PORT_H_
+
+// FreeRTOS kernel
+#include "FreeRTOS.h"
+#include "semphr.h"
+#include "task.h"
+
+#define OS_PRIORITY_MAX (configMAX_PRIORITIES - 1U)
+
+/// @brief One word of task stack
+typedef StackType_t os_stack_t;
+
+/// @brief Storage of one task
+typedef struct os_task
+{
+    StaticTask_t control;
+    TaskHandle_t handle;
+} os_task_t;
+
+/// @brief Storage of one mutex
+typedef struct os_mutex
+{
+    StaticSemaphore_t control;
+    SemaphoreHandle_t handle;
+} os_mutex_t;
+
+/// @brief Storage of one semaphore
+typedef struct os_sem
+{
+    StaticSemaphore_t control;
+    SemaphoreHandle_t handle;
+} os_sem_t;
+
+#endif // OS_PORT_H_
