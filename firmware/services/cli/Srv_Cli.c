@@ -129,13 +129,13 @@ static Srv_Cli_Status_t RunHelp(int argc, char *argv[])
 
 // ---- Public functions ----
 
-void Srv_Cli_Init(const Srv_Cli_Command_t *commands, size_t commandCount, Srv_Cli_Write_t write)
+void Srv_Cli_Init(const char *prompt, const Srv_Cli_Command_t *commands, size_t commandCount, Srv_Cli_Write_t write)
 {
     g_commands     = commands;
     g_commandCount = commandCount;
     g_write        = write;
 
-    Srv_LineEditor_Init(CFG_CLI_PROMPT, write, CandidateName);
+    Srv_LineEditor_Init(prompt, write, CandidateName);
 }
 
 void Srv_Cli_Start(void)
@@ -148,41 +148,47 @@ bool Srv_Cli_Input(char value)
     return Srv_LineEditor_Input(value);
 }
 
-void Srv_Cli_Execute(void)
+Srv_Cli_Status_t Srv_Cli_Execute(void)
 {
     char *argv[CFG_CLI_ARGS_MAX];
     const Srv_Cli_Command_t *command = NULL;
+    Srv_Cli_Status_t status          = SRV_CLI_STATUS_OK;
+    const char *name                 = HELP_COMMAND;
+    const char *usage                = HELP_USAGE;
     int argc                         = 0;
 
     if (!SplitWords(Srv_LineEditor_Line(), argv, &argc))
     {
         Srv_Cli_Printf("too many words, the limit is %u\n", (unsigned int)CFG_CLI_ARGS_MAX);
-        return;
+        return SRV_CLI_STATUS_ERROR;
     }
 
-    if (argc == 0) return;
+    if (argc == 0) return SRV_CLI_STATUS_OK;
 
     if (strcmp(argv[0], HELP_COMMAND) == 0)
     {
-        if (RunHelp(argc, argv) == SRV_CLI_STATUS_USAGE)
+        status = RunHelp(argc, argv);
+    }
+    else
+    {
+        command = FindCommand(argv[0]);
+        if (command == NULL)
         {
-            PrintUsage(HELP_COMMAND, HELP_USAGE);
+            Srv_Cli_Printf("unknown command: %s (try 'help')\n", argv[0]);
+            return SRV_CLI_STATUS_ERROR;
         }
 
-        return;
+        name   = command->name;
+        usage  = command->usage;
+        status = command->handler(argc, argv);
     }
 
-    command = FindCommand(argv[0]);
-    if (command == NULL)
+    if (status == SRV_CLI_STATUS_USAGE)
     {
-        Srv_Cli_Printf("unknown command: %s (try 'help')\n", argv[0]);
-        return;
+        PrintUsage(name, usage);
     }
 
-    if (command->handler(argc, argv) == SRV_CLI_STATUS_USAGE)
-    {
-        PrintUsage(command->name, command->usage);
-    }
+    return status;
 }
 
 void Srv_Cli_Printf(const char *format, ...)

@@ -2,8 +2,9 @@
 /// @brief Provides log lines with a level and a timestamp. The lines are sent to the sink that the application
 /// registers
 ///
-/// A line has the form `[   12.345] I startup: console ready`. It contains the seconds since start, the level
-/// letter, the tag and the message. Any task may log. Interrupt handlers must not log
+/// A line has the form `[   12.345] INFO  startup: console ready`. It contains the seconds since start, the level,
+/// the tag and the message. The level is printed in colour when CFG_LOG_COLOR_ENABLE is set. Any task may log.
+/// Interrupt handlers must not log
 
 #ifndef SRV_LOG_H_
 #define SRV_LOG_H_

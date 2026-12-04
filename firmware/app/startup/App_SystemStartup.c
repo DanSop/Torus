@@ -30,7 +30,7 @@ typedef enum StartupState
     STARTUP_STATE_INIT,   // The Init function of every task is called
     STARTUP_STATE_START,  // The Start function of every task is called
     STARTUP_STATE_DONE,   // The startup task deletes itself
-    STARTUP_STATE_FAILED, // The firmware halts
+    STARTUP_STATE_FAILED, // The firmware halts. The context of each task shows how far that task got
 } StartupState_t;
 
 // ---- Private variables ----
@@ -39,18 +39,13 @@ typedef enum StartupState
 static Osal_Stack_t g_stack[CFG_TASK_STARTUP_STACK_WORDS];
 static Osal_Task_t g_task;
 
-// The state in which the startup failed, kept for the debugger
-static volatile StartupState_t g_failedState;
-
 // ---- Private functions ----
 
-static StartupState_t NextState(StartupState_t current, bool isOk, StartupState_t next)
+static StartupState_t NextState(bool isOk, StartupState_t next)
 {
-    if (isOk) return next;
+    if (!isOk) return STARTUP_STATE_FAILED;
 
-    g_failedState = current;
-
-    return STARTUP_STATE_FAILED;
+    return next;
 }
 
 static void Run(void *argument)
@@ -62,11 +57,11 @@ static void Run(void *argument)
         switch (state)
         {
             case STARTUP_STATE_INIT:
-                state = NextState(state, App_TaskRegistry_InitAll(), STARTUP_STATE_START);
+                state = NextState(App_TaskRegistry_InitAll(), STARTUP_STATE_START);
                 break;
 
             case STARTUP_STATE_START:
-                state = NextState(state, App_TaskRegistry_StartAll(), STARTUP_STATE_DONE);
+                state = NextState(App_TaskRegistry_StartAll(), STARTUP_STATE_DONE);
                 break;
 
             case STARTUP_STATE_DONE:

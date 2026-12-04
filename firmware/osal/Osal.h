@@ -89,9 +89,17 @@ bool Osal_TaskCreate(const Osal_TaskDef_t *def, void *argument);
 /// @brief Ends the calling task
 _Noreturn void Osal_TaskExit(void);
 
-/// @brief Fills a list with a snapshot of every task
+/// @brief Reads a snapshot of one task
+/// @param[out] info Receives the snapshot. It is only written when the function returns true
+/// @return false if the task has not been created
+bool Osal_TaskGetInfo(const Osal_Task_t *task, Osal_TaskInfo_t *info);
+
+/// @brief Fills a list with a snapshot of the tasks that the kernel runs for itself, such as the idle task
 /// @return The number of entries written, which is at most maxCount
-size_t Osal_TaskList(Osal_TaskInfo_t *list, size_t maxCount);
+size_t Osal_KernelTaskList(Osal_TaskInfo_t *list, size_t maxCount);
+
+/// @brief Returns the name and the version of the kernel
+const char *Osal_KernelName(void);
 
 /// @brief Returns the short lower-case name of a task state
 const char *Osal_TaskStateName(Osal_TaskState_t state);

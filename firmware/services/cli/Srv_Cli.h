@@ -39,8 +39,9 @@ typedef struct Srv_Cli_Command
 typedef void (*Srv_Cli_Write_t)(const char *data, size_t length);
 
 /// @brief Sets up the CLI
+/// @param[in] prompt The text that is shown in front of the command line. It must stay valid
 /// @param[in] commands The command table, which must stay valid
-void Srv_Cli_Init(const Srv_Cli_Command_t *commands, size_t commandCount, Srv_Cli_Write_t write);
+void Srv_Cli_Init(const char *prompt, const Srv_Cli_Command_t *commands, size_t commandCount, Srv_Cli_Write_t write);
 
 /// @brief Shows the prompt and starts taking input for a new line
 void Srv_Cli_Start(void);
@@ -50,7 +51,8 @@ void Srv_Cli_Start(void);
 bool Srv_Cli_Input(char value);
 
 /// @brief Runs the command on the finished line. Call Srv_Cli_Start() afterwards to show the next prompt
-void Srv_Cli_Execute(void);
+/// @return SRV_CLI_STATUS_OK if the command succeeded or the line was empty
+Srv_Cli_Status_t Srv_Cli_Execute(void);
 
 /// @brief Prints formatted text to the terminal. Command handlers use it for their output
 void Srv_Cli_Printf(const char *format, ...) __attribute__((format(printf, 1, 2)));

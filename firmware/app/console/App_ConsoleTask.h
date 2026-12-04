@@ -8,6 +8,9 @@
 #ifndef APP_CONSOLE_TASK_H_
 #define APP_CONSOLE_TASK_H_
 
+// Application
+#include "App_Task.h"
+
 // Standard library
 #include <stdbool.h>
 #include <stddef.h>
@@ -16,9 +19,12 @@
 /// @return false if an OS object could not be created
 bool App_ConsoleTask_Init(void);
 
-/// @brief Initialises the UART, connects the log to the terminal and creates the console task
+/// @brief Initialises the UART, connects the log to the terminal, prints the boot screen and creates the console task
 /// @return false if the UART or the task could not be set up
 bool App_ConsoleTask_Start(void);
+
+/// @brief Returns the context of the console task, for reading its state and its telemetry
+const App_Task_Context_t *App_ConsoleTask_Context(void);
 
 /// @brief Writes text to the terminal. Each `\n` is sent as a carriage return followed by a line feed
 /// @note This function can be called from any task. It blocks while the UART transmit buffer is full

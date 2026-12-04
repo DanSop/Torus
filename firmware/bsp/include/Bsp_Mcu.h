@@ -16,6 +16,9 @@ bool Bsp_Mcu_Init(void);
 /// @brief Returns the CPU clock frequency in Hz
 uint32_t Bsp_Mcu_ClockHz(void);
 
+/// @brief Returns the cause of the last reset, for example "power-on" or "watchdog"
+const char *Bsp_Mcu_ResetReason(void);
+
 /// @brief Resets the microcontroller
 _Noreturn void Bsp_Mcu_Reset(void);
 

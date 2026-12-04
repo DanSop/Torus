@@ -17,8 +17,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define TASK_LIST_MAX 16U
-#define MS_PER_SECOND 1000U
+#define MS_PER_SECOND     1000U
+#define KERNEL_TASK_COUNT 2U
+#define KERNEL_NAME       "FreeRTOS " tskKERNEL_VERSION_NUMBER
 
 // ---- Private variables ----
 
@@ -65,6 +66,14 @@ static TickType_t TimeoutTicks(uint32_t timeoutMs)
     if (timeoutMs == OSAL_WAIT_FOREVER) return portMAX_DELAY;
 
     return pdMS_TO_TICKS(timeoutMs);
+}
+
+static void FillInfo(const TaskStatus_t *status, Osal_TaskInfo_t *info)
+{
+    info->name           = status->pcTaskName;
+    info->state          = TaskState(status->eCurrentState);
+    info->priority       = (uint32_t)status->uxCurrentPriority;
+    info->stackFreeWords = (uint32_t)status->usStackHighWaterMark;
 }
 
 // The kernel calls this function for every expired timer. It passes the call on to the callback of that timer
@@ -127,25 +136,37 @@ void Osal_TaskExit(void)
     }
 }
 
-size_t Osal_TaskList(Osal_TaskInfo_t *list, size_t maxCount)
+bool Osal_TaskGetInfo(const Osal_Task_t *task, Osal_TaskInfo_t *info)
 {
-    TaskStatus_t status[TASK_LIST_MAX];
-    size_t count = (size_t)uxTaskGetSystemState(status, TASK_LIST_MAX, NULL);
+    TaskStatus_t status = {0};
 
-    if (count > maxCount)
-    {
-        count = maxCount;
-    }
+    if (task->handle == NULL) return false;
 
-    for (size_t i = 0U; i < count; i++)
+    vTaskGetInfo(task->handle, &status, pdTRUE, eInvalid);
+    FillInfo(&status, info);
+
+    return true;
+}
+
+size_t Osal_KernelTaskList(Osal_TaskInfo_t *list, size_t maxCount)
+{
+    const TaskHandle_t handles[KERNEL_TASK_COUNT] = {xTaskGetIdleTaskHandle(), xTimerGetTimerDaemonTaskHandle()};
+    TaskStatus_t status                           = {0};
+    size_t count                                  = 0U;
+
+    for (size_t i = 0U; (i < KERNEL_TASK_COUNT) && (count < maxCount); i++)
     {
-        list[i].name           = status[i].pcTaskName;
-        list[i].state          = TaskState(status[i].eCurrentState);
-        list[i].priority       = (uint32_t)status[i].uxCurrentPriority;
-        list[i].stackFreeWords = (uint32_t)status[i].usStackHighWaterMark;
+        vTaskGetInfo(handles[i], &status, pdTRUE, eInvalid);
+        FillInfo(&status, &list[count]);
+        count++;
     }
 
     return count;
+}
+
+const char *Osal_KernelName(void)
+{
+    return KERNEL_NAME;
 }
 
 const char *Osal_TaskStateName(Osal_TaskState_t state)

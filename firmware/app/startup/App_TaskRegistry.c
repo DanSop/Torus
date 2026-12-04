@@ -4,9 +4,10 @@
 // Own header
 #include "App_TaskRegistry.h"
 
-// Task modules
+// Application
 #include "App_ConsoleTask.h"
 #include "App_HeartbeatTask.h"
+#include "App_Task.h"
 
 // Standard library
 #include <stdbool.h>
@@ -14,13 +15,15 @@
 
 #define TASK_COUNT (sizeof(g_tasks) / sizeof(g_tasks[0]))
 
-typedef bool (*TaskFunction_t)(void);
+typedef bool (*TaskStepFunction_t)(void);
+typedef const App_Task_Context_t *(*TaskContextFunction_t)(void);
 
 typedef struct TaskEntry
 {
     const char *name;
-    TaskFunction_t init;  // Creates the OS objects and the data of the task. It must not use another task
-    TaskFunction_t start; // Creates the task and connects it to its drivers and to the other tasks
+    TaskStepFunction_t init;  // Creates the OS objects and the data of the task. It must not use another task
+    TaskStepFunction_t start; // Creates the task and connects it to its drivers and to the other tasks
+    TaskContextFunction_t context;
 } TaskEntry_t;
 
 // ---- Private variables ----
@@ -28,19 +31,18 @@ typedef struct TaskEntry
 // The console comes first so that the tasks after it can log while they start
 static const TaskEntry_t g_tasks[] = {
     {
-        .name  = "console",
-        .init  = App_ConsoleTask_Init,
-        .start = App_ConsoleTask_Start,
+        .name    = "console",
+        .init    = App_ConsoleTask_Init,
+        .start   = App_ConsoleTask_Start,
+        .context = App_ConsoleTask_Context,
     },
     {
-        .name  = "heartbeat",
-        .init  = App_HeartbeatTask_Init,
-        .start = App_HeartbeatTask_Start,
+        .name    = "heartbeat",
+        .init    = App_HeartbeatTask_Init,
+        .start   = App_HeartbeatTask_Start,
+        .context = App_HeartbeatTask_Context,
     },
 };
-
-// The name of the task whose Init or Start function failed, kept for the debugger
-static const char *volatile g_failedTaskName;
 
 // ---- Public functions ----
 
@@ -48,11 +50,7 @@ bool App_TaskRegistry_InitAll(void)
 {
     for (size_t i = 0U; i < TASK_COUNT; i++)
     {
-        if (!g_tasks[i].init())
-        {
-            g_failedTaskName = g_tasks[i].name;
-            return false;
-        }
+        if (!g_tasks[i].init()) return false;
     }
 
     return true;
@@ -62,12 +60,27 @@ bool App_TaskRegistry_StartAll(void)
 {
     for (size_t i = 0U; i < TASK_COUNT; i++)
     {
-        if (!g_tasks[i].start())
-        {
-            g_failedTaskName = g_tasks[i].name;
-            return false;
-        }
+        if (!g_tasks[i].start()) return false;
     }
 
     return true;
+}
+
+size_t App_TaskRegistry_Count(void)
+{
+    return TASK_COUNT;
+}
+
+const char *App_TaskRegistry_Name(size_t index)
+{
+    if (index >= TASK_COUNT) return NULL;
+
+    return g_tasks[index].name;
+}
+
+const App_Task_Context_t *App_TaskRegistry_Context(size_t index)
+{
+    if (index >= TASK_COUNT) return NULL;
+
+    return g_tasks[index].context();
 }

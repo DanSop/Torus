@@ -27,7 +27,52 @@
 #define PLL_OUTPUT_R       2U
 #define PLL_FRACTIONAL_OFF 0U
 
+// ---- Private variables ----
+
+// The cause of the last reset. It is read once, in the Init function
+static const char *g_resetReason = "unknown";
+
 // ---- Private functions ----
+
+// Reads the cause of the last reset and clears the reset flags, so that the next reset shows only its own cause
+static const char *ReadResetReason(void)
+{
+    const char *reason = "unknown";
+
+    // A power-on reset also sets the brown-out and pin flags, and every reset sets the pin flag
+    if (__HAL_RCC_GET_FLAG(RCC_FLAG_PORRST) != 0U)
+    {
+        reason = "power-on";
+    }
+    else if (__HAL_RCC_GET_FLAG(RCC_FLAG_BORRST) != 0U)
+    {
+        reason = "brown-out";
+    }
+    else if (__HAL_RCC_GET_FLAG(RCC_FLAG_IWDG1RST) != 0U)
+    {
+        reason = "watchdog";
+    }
+    else if (__HAL_RCC_GET_FLAG(RCC_FLAG_WWDG1RST) != 0U)
+    {
+        reason = "window watchdog";
+    }
+    else if (__HAL_RCC_GET_FLAG(RCC_FLAG_SFTRST) != 0U)
+    {
+        reason = "software";
+    }
+    else if (__HAL_RCC_GET_FLAG(RCC_FLAG_LPWR1RST) != 0U)
+    {
+        reason = "low power";
+    }
+    else if (__HAL_RCC_GET_FLAG(RCC_FLAG_PINRST) != 0U)
+    {
+        reason = "reset pin";
+    }
+
+    __HAL_RCC_CLEAR_RESET_FLAGS();
+
+    return reason;
+}
 
 // Sets the CPU clock to 400 MHz, the bus clock to 200 MHz and every peripheral bus to 100 MHz
 static bool ClockInit(void)
@@ -77,6 +122,8 @@ static bool ClockInit(void)
 
 bool Bsp_Mcu_Init(void)
 {
+    g_resetReason = ReadResetReason();
+
     if (HAL_Init() != HAL_OK) return false;
 
     SCB_EnableICache();
@@ -91,6 +138,11 @@ bool Bsp_Mcu_Init(void)
 uint32_t Bsp_Mcu_ClockHz(void)
 {
     return SystemCoreClock;
+}
+
+const char *Bsp_Mcu_ResetReason(void)
+{
+    return g_resetReason;
 }
 
 void Bsp_Mcu_Reset(void)

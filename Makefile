@@ -81,7 +81,9 @@ APP_SOURCES := \
     firmware/app/main/App_Main.c \
     firmware/app/startup/App_SystemStartup.c \
     firmware/app/startup/App_TaskRegistry.c \
+    firmware/app/startup/App_Task.c \
     firmware/app/console/App_ConsoleTask.c \
+    firmware/app/console/App_BootScreen.c \
     firmware/app/console/App_ConsoleCommands.c \
     firmware/app/heartbeat/App_HeartbeatTask.c
 

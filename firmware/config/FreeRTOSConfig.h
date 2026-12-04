@@ -78,6 +78,7 @@ _Noreturn void Osal_AssertFailed(void);
 #define INCLUDE_xTaskGetCurrentTaskHandle   1
 #define INCLUDE_uxTaskGetStackHighWaterMark 1
 #define INCLUDE_eTaskGetState               1
+#define INCLUDE_xTaskGetIdleTaskHandle      1
 #define INCLUDE_xTimerPendFunctionCall      1 ///< This is needed to set event flags from an interrupt handler
 
 #endif // FREERTOSCONFIG_H_
