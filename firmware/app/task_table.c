@@ -1,3 +1,6 @@
+/// @file
+/// @brief Defines the task table with the stack and the storage of every task
+
 // Own header
 #include "task_table.h"
 
@@ -15,6 +18,8 @@
 // Standard library
 #include <stdbool.h>
 #include <stddef.h>
+
+// ---- Private variables ----
 
 static os_stack_t g_startupStack[TASK_STARTUP_STACK_WORDS];
 static os_stack_t g_consoleStack[TASK_CONSOLE_STACK_WORDS];
@@ -53,6 +58,8 @@ static const os_task_def_t g_tasks[TASK_COUNT] = {
             .task       = &g_heartbeatTask,
         },
 };
+
+// ---- Public functions ----
 
 bool task_table_start(task_id_t id)
 {

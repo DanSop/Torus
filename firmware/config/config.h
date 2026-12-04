@@ -1,23 +1,24 @@
 /// @file
-/// @brief Build configuration every module shares: feature switches and project-wide constants
+/// @brief Holds the build configuration that every module shares: the feature switches and the project-wide
+/// constants
 ///
-/// Each switch is 0 or 1 and is tested with #if, so a misspelt switch is a -Wundef warning instead of being
-/// silently off. A build overrides a switch with -D, for example -DLOG_DEBUG_ENABLE=0
+/// Each switch is 0 or 1 and is tested with #if. A misspelt switch therefore produces a -Wundef warning and is not
+/// silently treated as off. A build can override a switch with -D, for example -DLOG_DEBUG_ENABLE=0
 
 #ifndef CONFIG_H_
 #define CONFIG_H_
 
 #ifndef LOG_DEBUG_ENABLE
-#define LOG_DEBUG_ENABLE 1 ///< 0 compiles every LOG_DEBUG() call out
+#define LOG_DEBUG_ENABLE 1 ///< Setting this to 0 removes every LOG_DEBUG() call from the build
 #endif
 
-#define LOG_LINE_SIZE 160U ///< Longest log line in bytes, longer ones are cut
+#define LOG_LINE_SIZE 160U ///< The longest log line in bytes. Longer lines are cut
 
 #define CLI_PROMPT        "torus> "
-#define CLI_LINE_SIZE     128U ///< Longest command line in bytes, including the terminator
-#define CLI_HISTORY_DEPTH 8U   ///< Command lines remembered for the up and down keys
-#define CLI_ARGS_MAX      8U   ///< Words in one command line, the command name included
-#define CLI_OUTPUT_SIZE   160U ///< Longest text one cli_printf() call can produce, in bytes
+#define CLI_LINE_SIZE     128U ///< The longest command line in bytes, including the terminator
+#define CLI_HISTORY_DEPTH 8U   ///< The number of command lines that are remembered for the up and down keys
+#define CLI_ARGS_MAX      8U   ///< The largest number of words in one command line, including the command name
+#define CLI_OUTPUT_SIZE   160U ///< The longest text in bytes that one cli_printf() call can produce
 
 #define HEARTBEAT_PERIOD_MS 1000U
 

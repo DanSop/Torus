@@ -1,3 +1,6 @@
+/// @file
+/// @brief Implements the command lookup, the argument splitting and the built-in help command
+
 // Own header
 #include "cli.h"
 
@@ -16,9 +19,13 @@
 #define HELP_USAGE   "[command]"
 #define HELP_TEXT    "List the commands, or describe one"
 
+// ---- Private variables ----
+
 static const cli_command_t *g_commands;
 static size_t g_commandCount;
 static cli_write_t g_write;
+
+// ---- Private functions ----
 
 static const cli_command_t *find_command(const char *name)
 {
@@ -30,7 +37,7 @@ static const cli_command_t *find_command(const char *name)
     return NULL;
 }
 
-// Names offered for Tab completion: the built-in help first, then the table
+// Returns the names that are offered for Tab completion. The built-in help command comes first
 static const char *candidate_name(size_t index)
 {
     if (index == 0U) return HELP_COMMAND;
@@ -92,7 +99,7 @@ static void print_usage(const char *name, const char *usage)
 
 static cli_status_t run_help(int argc, char *argv[])
 {
-    const cli_command_t *command;
+    const cli_command_t *command = NULL;
 
     if (argc == 1)
     {
@@ -120,6 +127,8 @@ static cli_status_t run_help(int argc, char *argv[])
     return CLI_STATUS_OK;
 }
 
+// ---- Public functions ----
+
 void cli_init(const cli_command_t *commands, size_t commandCount, cli_write_t write)
 {
     g_commands     = commands;
@@ -142,8 +151,8 @@ bool cli_input(char value)
 void cli_execute(void)
 {
     char *argv[CLI_ARGS_MAX];
-    const cli_command_t *command;
-    int argc = 0;
+    const cli_command_t *command = NULL;
+    int argc                     = 0;
 
     if (!split_words(line_editor_line(), argv, &argc))
     {
@@ -180,8 +189,8 @@ void cli_printf(const char *format, ...)
 {
     char text[CLI_OUTPUT_SIZE];
     va_list arguments;
-    size_t length;
-    int written;
+    size_t length = 0U;
+    int written   = 0;
 
     va_start(arguments, format);
     written = vsnprintf(text, sizeof(text), format, arguments);
@@ -189,7 +198,7 @@ void cli_printf(const char *format, ...)
 
     if (written <= 0) return;
 
-    // Text that did not fit was cut by vsnprintf
+    // The text that did not fit has already been cut by vsnprintf
     length = (size_t)written;
     if (length >= sizeof(text))
     {

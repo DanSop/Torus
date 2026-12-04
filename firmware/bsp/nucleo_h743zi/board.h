@@ -1,8 +1,8 @@
 /// @file
-/// @brief NUCLEO-H743ZI wiring: which pin, peripheral and interrupt does which job
+/// @brief Describes the wiring of the NUCLEO-H743ZI: the pins, peripherals and interrupts and the job of each one
 ///
-/// Private to this board folder. The drivers here name things by their job, so a new board is a new folder with
-/// its own copy of this file
+/// This file is private to this board folder. The drivers in this folder refer to pins and peripherals by their
+/// job, so a new board only needs a new folder with its own version of this file
 
 #ifndef BOARD_H_
 #define BOARD_H_
@@ -10,11 +10,11 @@
 // Vendor HAL
 #include "stm32h7xx_hal.h"
 
-/// Green LD1
+/// The heartbeat LED is the green LED LD1
 #define BOARD_LED_HEARTBEAT_PORT GPIOB
 #define BOARD_LED_HEARTBEAT_PIN  GPIO_PIN_0
 
-/// Red LD3
+/// The fault LED is the red LED LD3
 #define BOARD_LED_FAULT_PORT GPIOB
 #define BOARD_LED_FAULT_PIN  GPIO_PIN_14
 
@@ -38,14 +38,14 @@
 #define BOARD_TICK_IRQ_HANDLER          TIM6_DAC_IRQHandler
 #define BOARD_TICK_TIMER_CLOCK_ENABLE() __HAL_RCC_TIM6_CLK_ENABLE()
 
-/// Interrupt priorities, 0 is the most urgent. A handler that calls the RTOS must not be more urgent than
-/// the syscall limit set in FreeRTOSConfig.h
+/// These are the interrupt priorities, where 0 is the most urgent. A handler that calls the RTOS must not be more
+/// urgent than the syscall limit that is set in FreeRTOSConfig.h
 #define BOARD_CONSOLE_IRQ_PRIORITY 6U
 
-/// @brief Console UART interrupt. The vector table in the vendor startup file refers to it by name
+/// @brief Handles the console UART interrupt. The vector table in the vendor startup file refers to it by name
 void BOARD_CONSOLE_IRQ_HANDLER(void);
 
-/// @brief HAL tick timer interrupt, once a millisecond
+/// @brief Handles the HAL tick timer interrupt, which occurs once every millisecond
 void BOARD_TICK_IRQ_HANDLER(void);
 
 #endif // BOARD_H_

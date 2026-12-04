@@ -1,7 +1,8 @@
 /// @file
-/// @brief Configuration the vendor HAL reads: which modules are built and the board's clock values
+/// @brief Configures the vendor HAL: the modules that are built and the clock values of the board
 ///
-/// The HAL includes this file by name. Enabling a module here also needs its source file in board.mk
+/// The HAL includes this file by name. When a module is enabled here, its source file must also be added to
+/// board.mk
 
 #ifndef STM32H7XX_HAL_CONF_H_
 #define STM32H7XX_HAL_CONF_H_
@@ -13,17 +14,17 @@
 #define HAL_PWR_MODULE_ENABLED
 #define HAL_RCC_MODULE_ENABLED
 
-#define HSE_VALUE            8000000UL ///< 8 MHz clock from the ST-LINK, fed into the HSE input
-#define HSE_STARTUP_TIMEOUT  100UL     ///< Milliseconds
+#define HSE_VALUE            8000000UL ///< The 8 MHz clock from the ST-LINK, which is fed into the HSE input
+#define HSE_STARTUP_TIMEOUT  100UL     // NOLINT(CS25) because the HAL defines this name. The value is in milliseconds
 #define CSI_VALUE            4000000UL
 #define HSI_VALUE            64000000UL
 #define LSE_VALUE            32768UL
-#define LSE_STARTUP_TIMEOUT  5000UL ///< Milliseconds
+#define LSE_STARTUP_TIMEOUT  5000UL // NOLINT(CS25) because the HAL defines this name. The value is in milliseconds
 #define LSI_VALUE            32000UL
-#define EXTERNAL_CLOCK_VALUE 12288000UL ///< I2S_CKIN, not connected on this board
+#define EXTERNAL_CLOCK_VALUE 12288000UL ///< The I2S_CKIN clock, which is not connected on this board
 
-#define VDD_VALUE            3300UL ///< Millivolts
-#define TICK_INT_PRIORITY    15UL   ///< Least urgent: the HAL tick only counts milliseconds
+#define VDD_VALUE            3300UL ///< The value is in millivolts
+#define TICK_INT_PRIORITY    15UL   ///< The least urgent priority, because the HAL tick only counts milliseconds
 #define USE_RTOS             0
 #define USE_SD_TRANSCEIVER   0U
 #define USE_SPI_CRC          0U

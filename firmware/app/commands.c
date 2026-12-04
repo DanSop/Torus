@@ -1,3 +1,6 @@
+/// @file
+/// @brief Implements the console commands and the command table
+
 // Own header
 #include "commands.h"
 
@@ -17,12 +20,14 @@
 #include <stdint.h>
 
 #define TASK_LIST_MAX    16U
-#define RESET_DELAY_MS   100U // Lets the last message leave the UART
+#define RESET_DELAY_MS   100U // This delay lets the last message leave the UART before the reset
 #define MS_PER_SECOND    1000U
 #define SECONDS_PER_MIN  60U
 #define MINUTES_PER_HOUR 60U
 #define HOURS_PER_DAY    24U
 #define HZ_PER_MHZ       1000000U
+
+// ---- Private functions ----
 
 static cli_status_t run_version(int argc, char *argv[])
 {
@@ -59,7 +64,7 @@ static cli_status_t run_uptime(int argc, char *argv[])
 static cli_status_t run_tasks(int argc, char *argv[])
 {
     os_task_info_t tasks[TASK_LIST_MAX];
-    size_t count;
+    size_t count = 0U;
 
     if (argc != 1) return CLI_STATUS_USAGE;
 
@@ -77,7 +82,7 @@ static cli_status_t run_tasks(int argc, char *argv[])
 
 static cli_status_t run_log(int argc, char *argv[])
 {
-    log_level_t level;
+    log_level_t level = LOG_LEVEL_INFO;
 
     if (argc == 1)
     {
@@ -101,6 +106,7 @@ static cli_status_t run_reset(int argc, char *argv[])
     system_reset();
 }
 
+// The command table follows the handlers because it refers to them
 static const cli_command_t g_commands[] = {
     {"version", "", "Show the firmware version and the commit it was built from", run_version},
     {"uptime", "", "Show the time since start", run_uptime},
@@ -108,6 +114,8 @@ static const cli_command_t g_commands[] = {
     {"log", "[error|warn|info|debug]", "Show or set the log level", run_log},
     {"reset", "", "Restart the firmware", run_reset},
 };
+
+// ---- Public functions ----
 
 const cli_command_t *commands_get(size_t *count)
 {

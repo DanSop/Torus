@@ -1,3 +1,6 @@
+/// @file
+/// @brief Implements the system calls of the C library, all of which fail
+
 // Own header
 #include "syscalls.h"
 
@@ -7,6 +10,8 @@
 #include <sys/stat.h>
 
 #define SBRK_FAILED ((void *)-1)
+
+// ---- Public functions ----
 
 void *_sbrk(ptrdiff_t increment)
 {

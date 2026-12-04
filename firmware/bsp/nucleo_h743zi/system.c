@@ -1,3 +1,6 @@
+/// @file
+/// @brief Implements the clock setup, the reset and the fault stop for the NUCLEO-H743ZI
+
 // Own header
 #include "system.h"
 
@@ -14,7 +17,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// PLL1 from the 8 MHz HSE: 8 / 4 = 2 MHz reference, x 400 = 800 MHz VCO, / 2 = 400 MHz CPU clock
+// PLL1 runs from the 8 MHz HSE. The reference is 8 / 4 = 2 MHz, the VCO is 2 x 400 = 800 MHz and the CPU clock is
+// 800 / 2 = 400 MHz
 #define PLL_INPUT_DIVIDER  4U
 #define PLL_MULTIPLIER     400U
 #define PLL_OUTPUT_P       2U
@@ -22,7 +26,9 @@
 #define PLL_OUTPUT_R       2U
 #define PLL_FRACTIONAL_OFF 0U
 
-// 400 MHz CPU, 200 MHz bus clock, 100 MHz on every peripheral bus
+// ---- Private functions ----
+
+// Sets the CPU clock to 400 MHz, the bus clock to 200 MHz and every peripheral bus to 100 MHz
 static bool clock_init(void)
 {
     RCC_OscInitTypeDef oscillator = {0};
@@ -65,6 +71,8 @@ static bool clock_init(void)
     // Four wait states are enough for a 200 MHz bus clock on every silicon revision
     return HAL_RCC_ClockConfig(&clocks, FLASH_LATENCY_4) == HAL_OK;
 }
+
+// ---- Public functions ----
 
 bool system_init(void)
 {

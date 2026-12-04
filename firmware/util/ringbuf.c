@@ -1,3 +1,6 @@
+/// @file
+/// @brief Implements the byte ring buffer for one producer and one consumer
+
 // Own header
 #include "ringbuf.h"
 
@@ -6,9 +9,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
+// ---- Public functions ----
+
 bool ringbuf_init(ringbuf_t *ring, uint8_t *storage, uint32_t size)
 {
-    // The indexes wrap with a mask, which only works for a power of two
+    // The indexes are wrapped with a mask, which only works when the size is a power of two
     if ((size == 0U) || ((size & (size - 1U)) != 0U)) return false;
 
     ring->data = storage;
@@ -45,6 +50,8 @@ bool ringbuf_pop(ringbuf_t *ring, uint8_t *value)
 
 uint32_t ringbuf_count(const ringbuf_t *ring)
 {
-    // NOTE: unsigned subtraction stays correct when the free-running indexes wrap around
-    return ring->head - ring->tail;
+    // NOTE: The unsigned subtraction stays correct when the free-running indexes wrap around
+    uint32_t count = ring->head - ring->tail;
+
+    return count;
 }

@@ -1,8 +1,8 @@
 /// @file
-/// @brief FreeRTOS kernel configuration. The kernel includes this file by name
+/// @brief Configures the FreeRTOS kernel. The kernel includes this file by name
 ///
-/// Everything is statically allocated: there is no kernel heap, and a task or mutex only exists if its memory
-/// was reserved at build time. Application code does not use these settings directly; it goes through os.h
+/// All kernel objects are statically allocated. There is no kernel heap, so a task or a mutex only exists if its
+/// memory was reserved at build time. Application code does not use these settings directly. It uses os.h
 
 #ifndef FREERTOSCONFIG_H_
 #define FREERTOSCONFIG_H_
@@ -10,7 +10,7 @@
 // Standard library
 #include <stdint.h>
 
-/// @brief CPU clock the tick timer runs from, as given to os_init()
+/// @brief Returns the frequency of the CPU clock that drives the tick timer, as it was passed to os_init()
 uint32_t os_cpu_clock_hz(void);
 
 /// @brief Stops the firmware through the fatal error handler after a failed kernel assertion
@@ -24,7 +24,7 @@ _Noreturn void os_assert_failed(void);
 #define configTICK_RATE_HZ                      1000U
 #define configTICK_TYPE_WIDTH_IN_BITS           TICK_TYPE_WIDTH_32_BITS
 #define configMAX_PRIORITIES                    8
-#define configMINIMAL_STACK_SIZE                256 ///< Idle task stack in words
+#define configMINIMAL_STACK_SIZE                256 ///< The stack size of the idle task in words
 #define configMAX_TASK_NAME_LEN                 16
 #define configIDLE_SHOULD_YIELD                 1
 
@@ -38,36 +38,37 @@ _Noreturn void os_assert_failed(void);
 
 #define configSUPPORT_STATIC_ALLOCATION     1
 #define configSUPPORT_DYNAMIC_ALLOCATION    0
-#define configKERNEL_PROVIDED_STATIC_MEMORY 1 ///< The kernel reserves the idle task's memory itself
+#define configKERNEL_PROVIDED_STATIC_MEMORY 1 ///< The kernel reserves the memory of the idle task itself
 
 #define configUSE_IDLE_HOOK                  0
 #define configUSE_TICK_HOOK                  0
 #define configUSE_MALLOC_FAILED_HOOK         0
 #define configCHECK_FOR_STACK_OVERFLOW       2
-#define configUSE_TRACE_FACILITY             1 ///< Needed to list tasks and their stack use
+#define configUSE_TRACE_FACILITY             1 ///< This is needed to list the tasks and their stack use
 #define configGENERATE_RUN_TIME_STATS        0
 #define configUSE_STATS_FORMATTING_FUNCTIONS 0
 
 #define configASSERT(condition) ((condition) ? (void)0 : os_assert_failed())
 
-/// Cortex-M interrupt priorities, 0 is the most urgent and the STM32H7 implements 4 bits. Handlers more urgent
-/// than the syscall limit are never masked by the kernel and must not call it
-#define configPRIO_BITS                              4
-#define configLIBRARY_LOWEST_INTERRUPT_PRIORITY      15
-#define configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY 5
-#define configKERNEL_INTERRUPT_PRIORITY              (configLIBRARY_LOWEST_INTERRUPT_PRIORITY << (8 - configPRIO_BITS))
-#define configMAX_SYSCALL_INTERRUPT_PRIORITY (configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY << (8 - configPRIO_BITS))
+/// These are the Cortex-M interrupt priorities. Priority 0 is the most urgent and the STM32H7 implements 4
+/// priority bits. Handlers that are more urgent than the syscall limit are never masked by the kernel and must
+/// not call it
+#define configPRIO_BITS                              4U
+#define configLIBRARY_LOWEST_INTERRUPT_PRIORITY      15U
+#define configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY 5U
+#define configKERNEL_INTERRUPT_PRIORITY              (configLIBRARY_LOWEST_INTERRUPT_PRIORITY << (8U - configPRIO_BITS))
+#define configMAX_SYSCALL_INTERRUPT_PRIORITY (configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY << (8U - configPRIO_BITS))
 
-/// The kernel's handlers take the vector table slots directly, under the names the vendor startup file uses
+/// The kernel handlers are placed directly in the vector table under the names that the vendor startup file uses
 #define configCHECK_HANDLER_INSTALLATION 1
 #define vPortSVCHandler                  SVC_Handler
 #define xPortPendSVHandler               PendSV_Handler
 #define xPortSysTickHandler              SysTick_Handler
 
 #define INCLUDE_vTaskDelete                 1
-#define INCLUDE_vTaskDelay                  1
+#define INCLUDE_vTaskDelay                  1 // NOLINT(CS25) because the kernel defines this name
 #define INCLUDE_xTaskDelayUntil             1
-#define INCLUDE_vTaskSuspend                1 ///< Needed to block without a timeout
+#define INCLUDE_vTaskSuspend                1 ///< This is needed to block without a timeout
 #define INCLUDE_xTaskGetSchedulerState      1
 #define INCLUDE_xTaskGetCurrentTaskHandle   1
 #define INCLUDE_uxTaskGetStackHighWaterMark 1

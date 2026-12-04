@@ -1,3 +1,6 @@
+/// @file
+/// @brief Implements the heartbeat task
+
 // Own header
 #include "heartbeat.h"
 
@@ -9,6 +12,8 @@
 
 // Board support
 #include "led.h"
+
+// ---- Public functions ----
 
 void heartbeat_task(void *argument)
 {

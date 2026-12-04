@@ -1,10 +1,15 @@
+/// @file
+/// @brief Holds the version information that the build passes in
+
 // Own header
 #include "version.h"
 
 // Standard library
 #include <stdbool.h>
 
-// The VERSION_ values are passed in by the build, from the VERSION file and the git state
+// ---- Private variables ----
+
+// The build passes in the VERSION_ values, which come from the VERSION file and the git state
 static const version_info_t g_version = {
     .major      = VERSION_MAJOR,
     .minor      = VERSION_MINOR,
@@ -18,6 +23,8 @@ static const version_info_t g_version = {
     .board      = TORUS_BOARD_NAME,
     .compiler   = "arm-none-eabi-gcc " __VERSION__,
 };
+
+// ---- Public functions ----
 
 const version_info_t *version_get(void)
 {

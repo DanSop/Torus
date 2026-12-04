@@ -1,3 +1,6 @@
+/// @file
+/// @brief Provides the HAL millisecond tick from a timer, because the RTOS uses SysTick
+
 // Board wiring
 #include "board.h"
 
@@ -12,9 +15,11 @@
 #define TICK_COUNTER_HZ 1000000U
 #define TICK_RATE_HZ    1000U
 
+// ---- Public functions ----
+
 HAL_StatusTypeDef HAL_InitTick(uint32_t tickPriority)
 {
-    // Replaces the HAL's weak SysTick version. The HAL calls this from HAL_Init() and after every clock change
+    // This replaces the weak SysTick version in the HAL, which calls it from HAL_Init() and after each clock change
     uint32_t timerClockHz = HAL_RCC_GetPCLK1Freq();
 
     if (tickPriority >= (1UL << __NVIC_PRIO_BITS)) return HAL_ERROR;
@@ -30,7 +35,7 @@ HAL_StatusTypeDef HAL_InitTick(uint32_t tickPriority)
     LL_TIM_DisableCounter(BOARD_TICK_TIMER);
     LL_TIM_SetPrescaler(BOARD_TICK_TIMER, (timerClockHz / TICK_COUNTER_HZ) - 1U);
     LL_TIM_SetAutoReload(BOARD_TICK_TIMER, (TICK_COUNTER_HZ / TICK_RATE_HZ) - 1U);
-    // The prescaler is only taken over on an update event
+    // The timer only loads the new prescaler on an update event
     LL_TIM_GenerateEvent_UPDATE(BOARD_TICK_TIMER);
     LL_TIM_ClearFlag_UPDATE(BOARD_TICK_TIMER);
     LL_TIM_EnableIT_UPDATE(BOARD_TICK_TIMER);

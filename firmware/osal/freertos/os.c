@@ -1,3 +1,6 @@
+/// @file
+/// @brief Implements the OS interface on top of the FreeRTOS kernel
+
 // Own header
 #include "os.h"
 
@@ -14,8 +17,12 @@
 #define TASK_LIST_MAX 16U
 #define MS_PER_SECOND 1000U
 
+// ---- Private variables ----
+
 static os_fatal_handler_t g_fatalHandler;
 static uint32_t g_cpuClockHz;
+
+// ---- Private functions ----
 
 static _Noreturn void fatal(void)
 {
@@ -57,6 +64,8 @@ static TickType_t timeout_ticks(uint32_t timeoutMs)
     return pdMS_TO_TICKS(timeoutMs);
 }
 
+// ---- Public functions ----
+
 void os_init(os_fatal_handler_t fatalHandler, uint32_t cpuClockHz)
 {
     g_fatalHandler = fatalHandler;
@@ -75,7 +84,7 @@ void os_assert_failed(void)
 
 void vApplicationStackOverflowHook(TaskHandle_t task, char *taskName)
 {
-    // The kernel calls this when a task has run past the end of its stack
+    // The kernel calls this function when a task has run past the end of its stack
     fatal();
 }
 
@@ -83,7 +92,7 @@ void os_start(void)
 {
     vTaskStartScheduler();
 
-    // Only reached when the kernel could not create its own tasks
+    // This line is only reached when the kernel could not create its own tasks
     fatal();
 }
 
@@ -101,7 +110,7 @@ void os_task_exit(void)
 {
     vTaskDelete(NULL);
 
-    // Deleting the calling task does not return
+    // The call above does not return because it deletes the calling task
     for (;;)
     {
     }
@@ -154,7 +163,7 @@ void os_delay_ms(uint32_t delayMs)
 
 uint32_t os_time_ms(void)
 {
-    // Widened first so the multiplication cannot overflow at tick rates above 1 kHz
+    // The tick count is widened first so that the multiplication cannot overflow at tick rates above 1 kHz
     uint64_t timeMs = ((uint64_t)xTaskGetTickCount() * MS_PER_SECOND) / configTICK_RATE_HZ;
 
     return (uint32_t)timeMs;

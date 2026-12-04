@@ -1,3 +1,6 @@
+/// @file
+/// @brief Implements the formatting and the level filtering of log lines
+
 // Own header
 #include "log.h"
 
@@ -14,7 +17,9 @@
 #include <string.h>
 
 #define MS_PER_SECOND 1000U
-#define LINE_END_SIZE 2U // Newline and terminator
+#define LINE_END_SIZE 2U // One byte for the newline and one for the terminator
+
+// ---- Private variables ----
 
 static const char *const g_levelNames[LOG_LEVEL_COUNT] = {
     [LOG_LEVEL_ERROR] = "error",
@@ -32,6 +37,8 @@ static const char g_levelLetters[LOG_LEVEL_COUNT] = {
 
 static log_sink_t g_sink;
 static log_level_t g_level = LOG_LEVEL_INFO;
+
+// ---- Public functions ----
 
 void log_init(log_sink_t sink)
 {
@@ -76,8 +83,8 @@ void log_write(log_level_t level, const char *tag, const char *format, ...)
     char line[LOG_LINE_SIZE];
     va_list arguments;
     uint32_t nowMs = os_time_ms();
-    size_t length;
-    int written;
+    size_t length  = 0U;
+    int written    = 0;
 
     if ((g_sink == NULL) || (level >= LOG_LEVEL_COUNT) || (level > g_level)) return;
 
@@ -96,7 +103,7 @@ void log_write(log_level_t level, const char *tag, const char *format, ...)
         length += (size_t)written;
     }
 
-    // A line that did not fit is cut, keeping room for its ending
+    // A line that did not fit is cut so that there is still room for its ending
     if (length > (sizeof(line) - LINE_END_SIZE))
     {
         length = sizeof(line) - LINE_END_SIZE;

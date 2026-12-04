@@ -1,3 +1,6 @@
+/// @file
+/// @brief Implements the line editor: key decoding, line editing, history and completion
+
 // Own header
 #include "line_editor.h"
 
@@ -25,7 +28,7 @@
 #define PRINTABLE_FIRST ' '
 #define PRINTABLE_LAST  '~'
 
-// Numbers in the "ESC [ <number> ~" sequences terminals send for the editing keys
+// These are the numbers in the "ESC [ <number> ~" sequences that terminals send for the editing keys
 #define CSI_HOME       1U
 #define CSI_DELETE     3U
 #define CSI_END        4U
@@ -41,32 +44,36 @@
 
 typedef enum escape_state
 {
-    ESCAPE_NONE = 0, // Zero, so the zero-initialised g_escapeState starts in this state
-    ESCAPE_STARTED,  // ESC seen
-    ESCAPE_SEQUENCE, // ESC [ or ESC O seen, collecting until the final byte
+    ESCAPE_NONE = 0, // This value is zero so that the zero-initialised g_escapeState starts in this state
+    ESCAPE_STARTED,  // ESC has been received
+    ESCAPE_SEQUENCE, // ESC [ or ESC O has been received and bytes are collected until the final byte
 } escape_state_t;
+
+// ---- Private variables ----
 
 static const char *g_prompt;
 static line_editor_write_t g_write;
 static line_editor_candidate_t g_candidate;
 
-// The line being edited
+// These variables hold the line that is being edited
 static char g_line[CLI_LINE_SIZE];
 static size_t g_length;
 static size_t g_cursor;
 static bool g_isActive;
 
-// Decoding of multi-byte keys
+// These variables hold the decoding state of multi-byte keys
 static escape_state_t g_escapeState;
 static uint32_t g_escapeNumber;
 static bool g_wasCarriageReturn;
 
-// History ring, with the newest line at g_historyNewest
+// These variables hold the history ring. The newest line is at g_historyNewest
 static char g_history[CLI_HISTORY_DEPTH][CLI_LINE_SIZE];
 static size_t g_historyCount;
 static size_t g_historyNewest;
-static size_t g_historyOffset;      // 0 while a new line is edited, n while the nth newest entry is shown
-static char g_draft[CLI_LINE_SIZE]; // The unfinished line, kept while history entries are shown
+static size_t g_historyOffset;      // This is 0 while a new line is edited and n while the nth newest entry is shown
+static char g_draft[CLI_LINE_SIZE]; // The unfinished line, which is kept while history entries are shown
+
+// ---- Private functions ----
 
 static void write_text(const char *text)
 {
@@ -77,7 +84,7 @@ static void write_text(const char *text)
 static void refresh(void)
 {
     char moveText[MOVE_TEXT_SIZE];
-    int moveLength;
+    int moveLength = 0;
 
     write_text("\r");
     write_text(g_prompt);
@@ -122,7 +129,7 @@ static void insert_char(char value)
     g_length++;
     g_cursor++;
 
-    // Typing at the end only needs the new character echoed
+    // When a character is typed at the end of the line, only that character needs to be echoed
     if (g_cursor == g_length)
     {
         g_write(&value, 1U);
@@ -195,7 +202,7 @@ static const char *history_entry(size_t offset)
     return g_history[index];
 }
 
-// Expects g_line to be terminated
+// This function expects g_line to be terminated
 static void history_add(void)
 {
     if (g_length == 0U) return;
@@ -237,7 +244,15 @@ static void history_newer(void)
     if (g_historyOffset == 0U) return;
 
     g_historyOffset--;
-    set_line((g_historyOffset == 0U) ? g_draft : history_entry(g_historyOffset));
+
+    if (g_historyOffset == 0U)
+    {
+        set_line(g_draft);
+    }
+    else
+    {
+        set_line(history_entry(g_historyOffset));
+    }
 }
 
 static bool is_match(const char *name)
@@ -259,7 +274,7 @@ static size_t common_prefix_length(const char *first, const char *second, size_t
 
 static void list_matches(void)
 {
-    const char *name;
+    const char *name = NULL;
 
     write_text("\n");
     for (size_t i = 0U; (name = g_candidate(i)) != NULL; i++)
@@ -273,15 +288,15 @@ static void list_matches(void)
     write_text("\n");
 }
 
-// Completes the first word as far as the candidates agree, and lists them when they stop agreeing
+// Completes the first word as far as the candidates agree. It lists the candidates when they no longer agree
 static void complete(void)
 {
-    const char *name;
+    const char *name       = NULL;
     const char *firstMatch = NULL;
     size_t matchCount      = 0U;
     size_t commonLength    = 0U;
 
-    // Only a first word with the cursor at its end is completed
+    // Completion only applies to the first word, and only when the cursor is at its end
     if ((g_candidate == NULL) || (g_cursor != g_length) || (memchr(g_line, ' ', g_length) != NULL))
     {
         write_text(TEXT_BELL);
@@ -387,7 +402,7 @@ static bool handle_escape(char value)
             }
             else if (value == ';')
             {
-                // A modifier follows, as in Ctrl-Right; the key itself is still the final byte
+                // A modifier follows, as in Ctrl-Right. The key itself is still identified by the final byte
                 g_escapeNumber = 0U;
             }
             else
@@ -415,6 +430,8 @@ static bool accept_line(void)
 
     return true;
 }
+
+// ---- Public functions ----
 
 void line_editor_init(const char *prompt, line_editor_write_t write, line_editor_candidate_t candidate)
 {

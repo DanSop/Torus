@@ -1,3 +1,6 @@
+/// @file
+/// @brief Implements the LED driver with the vendor HAL
+
 // Own header
 #include "led.h"
 
@@ -17,10 +20,14 @@ typedef struct led_pin
     uint16_t pin;
 } led_pin_t;
 
+// ---- Private variables ----
+
 static const led_pin_t g_leds[LED_COUNT] = {
     [LED_HEARTBEAT] = {BOARD_LED_HEARTBEAT_PORT, BOARD_LED_HEARTBEAT_PIN},
     [LED_FAULT]     = {BOARD_LED_FAULT_PORT, BOARD_LED_FAULT_PIN},
 };
+
+// ---- Public functions ----
 
 void led_init(void)
 {
@@ -42,9 +49,11 @@ void led_init(void)
 
 void led_set(led_id_t led, bool isOn)
 {
+    GPIO_PinState state = isOn ? GPIO_PIN_SET : GPIO_PIN_RESET;
+
     if (led >= LED_COUNT) return;
 
-    HAL_GPIO_WritePin(g_leds[led].port, g_leds[led].pin, isOn ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(g_leds[led].port, g_leds[led].pin, state);
 }
 
 void led_toggle(led_id_t led)

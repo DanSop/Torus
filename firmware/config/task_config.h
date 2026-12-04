@@ -1,9 +1,9 @@
 /// @file
-/// @brief Priority and stack size of every task, kept together so the whole system is sized in one place
+/// @brief Defines the priority and the stack size of every task, so that the whole system is sized in one place
 ///
-/// A higher priority number runs first; the highest usable one is OS_PRIORITY_MAX. Stack sizes are in words of
-/// 4 bytes. The `tasks` console command shows how much of each stack has never been used, which is the number
-/// to look at before changing a size. The tasks themselves are created from the table in task_table.c
+/// A task with a higher priority number runs first, and the highest usable priority is OS_PRIORITY_MAX. Stack
+/// sizes are given in words of 4 bytes. The `tasks` console command shows how much of each stack has never been
+/// used. Check that value before changing a stack size. The tasks are created from the table in task_table.c
 
 #ifndef TASK_CONFIG_H_
 #define TASK_CONFIG_H_

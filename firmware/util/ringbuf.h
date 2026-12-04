@@ -1,5 +1,6 @@
 /// @file
-/// @brief Byte ring buffer for one producer and one consumer, safe between an interrupt and a task without locks
+/// @brief Implements a byte ring buffer for one producer and one consumer. It can be shared between an interrupt
+/// and a task without locks
 
 #ifndef RINGBUF_H_
 #define RINGBUF_H_
@@ -8,32 +9,32 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/// @brief Ring buffer state. The storage belongs to the caller
+/// @brief Holds the state of a ring buffer. The storage belongs to the caller
 typedef struct ringbuf
 {
     uint8_t *data;
-    uint32_t mask;          ///< Size minus one
-    volatile uint32_t head; ///< Free-running and masked on use, written only by the producer
-    volatile uint32_t tail; ///< Free-running and masked on use, written only by the consumer
+    uint32_t mask;          ///< The buffer size minus one
+    volatile uint32_t head; ///< This index runs freely and is masked on use. Only the producer writes it
+    volatile uint32_t tail; ///< This index runs freely and is masked on use. Only the consumer writes it
 } ringbuf_t;
 
 /// @brief Attaches storage to a ring buffer and empties it
-/// @param[in] size Storage size in bytes, a power of two
-/// @return false when size is not a power of two
+/// @param[in] size The storage size in bytes, which must be a power of two
+/// @return false if size is not a power of two
 bool ringbuf_init(ringbuf_t *ring, uint8_t *storage, uint32_t size);
 
 /// @brief Adds one byte
-/// @return false when the buffer is full
-/// @warning Producer side only
+/// @return false if the buffer is full
+/// @warning Only the producer may call this function
 bool ringbuf_push(ringbuf_t *ring, uint8_t value);
 
 /// @brief Removes the oldest byte
-/// @param[out] value Written only when the function returns true
-/// @return false when the buffer is empty
-/// @warning Consumer side only
+/// @param[out] value Receives the byte. It is only written when the function returns true
+/// @return false if the buffer is empty
+/// @warning Only the consumer may call this function
 bool ringbuf_pop(ringbuf_t *ring, uint8_t *value);
 
-/// @brief Number of bytes waiting to be popped
+/// @brief Returns the number of bytes that are waiting to be popped
 uint32_t ringbuf_count(const ringbuf_t *ring);
 
 #endif // RINGBUF_H_

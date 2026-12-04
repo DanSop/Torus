@@ -1,3 +1,6 @@
+/// @file
+/// @brief Implements the console UART driver with the vendor LL functions and two ring buffers
+
 // Own header
 #include "uart.h"
 
@@ -16,23 +19,27 @@
 #include <stddef.h>
 #include <stdint.h>
 
-// NOTE: ringbuf needs sizes that are a power of two
+// NOTE: The ring buffer needs sizes that are a power of two
 #define RX_BUFFER_SIZE 256U
 #define TX_BUFFER_SIZE 2048U
+
+// ---- Private variables ----
 
 static uint8_t g_rxStorage[RX_BUFFER_SIZE];
 static uint8_t g_txStorage[TX_BUFFER_SIZE];
 
-// Shared with the interrupt handler: it fills the receive ring and drains the transmit ring
+// These are shared with the interrupt handler, which fills the receive ring and drains the transmit ring
 static ringbuf_t g_rxRing;
 static ringbuf_t g_txRing;
-static volatile uint32_t g_rxDroppedBytes; // Read from the debugger: growing means the reader is too slow
+static volatile uint32_t g_rxDroppedBytes; // A growing value means that the reader is too slow
 static uart_rx_callback_t g_rxCallback;
+
+// ---- Public functions ----
 
 void BOARD_CONSOLE_IRQ_HANDLER(void)
 {
     bool hasNewData = false;
-    uint8_t value;
+    uint8_t value   = 0U;
 
     // An overrun keeps the interrupt pending until its flag is cleared
     if (LL_USART_IsActiveFlag_ORE(BOARD_CONSOLE_USART) != 0U)

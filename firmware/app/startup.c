@@ -1,3 +1,6 @@
+/// @file
+/// @brief Implements the startup task as a state machine that runs one initialisation stage per state
+
 // Own header
 #include "startup.h"
 
@@ -31,6 +34,8 @@ typedef enum startup_state
     STARTUP_STATE_COMPLETE,
     STARTUP_STATE_FAILED,
 } startup_state_t;
+
+// ---- Private functions ----
 
 static bool init_drivers(void)
 {
@@ -67,6 +72,8 @@ static startup_state_t next_state(bool isOk, startup_state_t next)
 
     return next;
 }
+
+// ---- Public functions ----
 
 void startup_task(void *argument)
 {

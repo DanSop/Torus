@@ -1,3 +1,6 @@
+/// @file
+/// @brief Implements the console task and the terminal output that the command line and the log share
+
 // Own header
 #include "console.h"
 
@@ -23,19 +26,23 @@
 #define LINE_END          "\r\n"
 #define LINE_END_LENGTH   2U
 
-// Guards the terminal: the line being edited and everything written to the UART
+// ---- Private variables ----
+
+// This mutex guards the terminal, which covers the line being edited and everything written to the UART
 static os_mutex_t g_lock;
 
-// Given by the UART interrupt when received bytes are waiting
+// The UART interrupt gives this semaphore when received bytes are waiting
 static os_sem_t g_rxSem;
 
-// Runs in interrupt context
+// ---- Private functions ----
+
+// This function runs in interrupt context
 static void rx_callback(void)
 {
     os_sem_give_from_isr(&g_rxSem);
 }
 
-// Sends bytes unchanged, waiting whenever the transmit buffer is full
+// Sends the bytes unchanged and waits whenever the transmit buffer is full
 static void write_raw(const char *data, size_t length)
 {
     size_t sent = 0U;
@@ -62,7 +69,7 @@ static void log_sink(const char *line, size_t length)
 
 static void handle_byte(char value)
 {
-    bool isLineReady;
+    bool isLineReady = false;
 
     os_mutex_lock(&g_lock);
     isLineReady = cli_input(value);
@@ -70,7 +77,7 @@ static void handle_byte(char value)
 
     if (!isLineReady) return;
 
-    // The command runs without the lock, so a slow command does not hold up other tasks' log lines
+    // The command runs without the lock so that a slow command does not delay the log lines of other tasks
     cli_execute();
 
     os_mutex_lock(&g_lock);
@@ -78,10 +85,12 @@ static void handle_byte(char value)
     os_mutex_unlock(&g_lock);
 }
 
+// ---- Public functions ----
+
 bool console_init(void)
 {
-    const cli_command_t *commands;
-    size_t commandCount;
+    const cli_command_t *commands = NULL;
+    size_t commandCount           = 0U;
 
     if (!os_mutex_create(&g_lock)) return false;
     if (!os_sem_create(&g_rxSem)) return false;
@@ -96,7 +105,7 @@ bool console_init(void)
 
 void console_task(void *argument)
 {
-    uint8_t value;
+    uint8_t value = 0U;
 
     os_mutex_lock(&g_lock);
     cli_start();

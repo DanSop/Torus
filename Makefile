@@ -11,7 +11,7 @@ endif
 PROJECT := torus
 BOARD   ?= nucleo_h743zi
 
-# Images go to build/, object files are below it
+# Images go to build/ and the object files are below it
 BUILD_DIR := build
 OBJ_DIR   := $(BUILD_DIR)/obj/$(BOARD)
 
@@ -31,18 +31,21 @@ endif
 
 # The version is taken from the VERSION file and from the state of the git repository
 
-VERSION       := $(strip $(shell cat VERSION))
+VERSION       := $(strip $(file < VERSION))
 VERSION_PARTS := $(subst ., ,$(VERSION))
 
 ifneq ($(words $(VERSION_PARTS)),3)
 $(error The VERSION file must contain MAJOR.MINOR.PATCH but it contains '$(VERSION)')
 endif
 
+# The commands that do not build anything skip the git queries, which keeps them fast
+ifeq ($(filter help clean format format-check,$(MAKECMDGOALS)),)
 GIT_HASH   := $(shell git rev-parse --short=7 HEAD 2>/dev/null)
 GIT_BRANCH := $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null)
 GIT_DATE   := $(shell git log -1 --format=%cs 2>/dev/null)
 GIT_TAG    := $(shell git describe --tags --exact-match HEAD 2>/dev/null)
 GIT_DIRTY  := $(if $(shell git status --porcelain 2>/dev/null),1,0)
+endif
 
 # The build still works when the source tree was copied without its .git folder
 ifeq ($(GIT_HASH),)
@@ -238,18 +241,24 @@ checksums: $(IMAGE).elf
 	@cd $(BUILD_DIR) && sha256sum $(IMAGE_NAME).elf $(IMAGE_NAME).bin $(IMAGE_NAME).hex $(IMAGE_NAME).map > SHA256SUMS
 	@echo "Release $(VERSION_STRING) is in $(BUILD_DIR)"
 
+# The help text is printed by make itself, without starting a shell for every line
+define HELP_TEXT
+Usage: build <command>
+
+  build     Build the firmware
+  flash     Build the firmware and then program the board
+  clean     Remove the build folder
+  format    Format the source files with clang-format
+  check     Check the formatting and then build with warnings as errors
+  release   Build the image of a tagged version and write its checksums
+  help      Show this text
+
+The images are written to build/.
+endef
+
 help:
-	@echo "Usage: build <command>"
-	@echo
-	@echo "  build     Build the firmware"
-	@echo "  flash     Build the firmware and then program the board"
-	@echo "  clean     Remove the build folder"
-	@echo "  format    Format the sources with clang-format"
-	@echo "  check     Check the formatting and then build with warnings as errors"
-	@echo "  release   Run check and then checksum the image of a tagged commit"
-	@echo "  help      Show this text"
-	@echo
-	@echo "The images are written to build/."
+	$(info $(HELP_TEXT))
+	@true
 
 FORCE:
 

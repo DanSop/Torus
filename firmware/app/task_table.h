@@ -1,7 +1,8 @@
 /// @file
-/// @brief The firmware's tasks: one table that defines each of them and creates them on request
+/// @brief Defines every task of the firmware in one table and creates the tasks on request
 ///
-/// To add a task: give it an id here, a priority and stack size in task_config.h, and a row in task_table.c
+/// To add a task, give it an identifier in this file, a priority and a stack size in task_config.h, and a row in
+/// task_table.c
 
 #ifndef TASK_TABLE_H_
 #define TASK_TABLE_H_
@@ -9,7 +10,7 @@
 // Standard library
 #include <stdbool.h>
 
-/// @brief Every task in the firmware
+/// @brief Identifies every task in the firmware
 typedef enum task_id
 {
     TASK_STARTUP,
@@ -18,9 +19,9 @@ typedef enum task_id
     TASK_COUNT,
 } task_id_t;
 
-/// @brief Creates one task from its table row, ready to run
-/// @return false when the kernel rejected the task
-/// @warning Call once for each task
+/// @brief Creates one task from its table row. The task is ready to run when the function returns
+/// @return false if the kernel rejected the task
+/// @warning Call this function only once for each task
 bool task_table_start(task_id_t id);
 
 #endif // TASK_TABLE_H_
