@@ -23,7 +23,6 @@ BOARD_DEFINES := \
 BOARD_SOURCES := \
     $(BOARD_DIR)/system.c \
     $(BOARD_DIR)/timebase.c \
-    $(BOARD_DIR)/faults.c \
     $(BOARD_DIR)/syscalls.c \
     $(BOARD_DIR)/led.c \
     $(BOARD_DIR)/uart.c

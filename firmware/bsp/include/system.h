@@ -19,11 +19,8 @@ uint32_t system_clock_hz(void);
 /// @brief Resets the microcontroller
 _Noreturn void system_reset(void);
 
-/// @brief Stops the firmware: fault LED on, the reason on the console UART, then halt or reset
-///
-/// It then halts, so the state can be inspected with a debugger. A build with FAULT_RESET_ENABLE resets instead
-/// @param[in] reason Short text for the console, without a line ending
+/// @brief Stops the firmware after an unrecoverable error: interrupts masked, fault LED on, then halt
 /// @note Safe from any context, including interrupt handlers and before the drivers are initialised
-_Noreturn void system_fault(const char *reason);
+_Noreturn void system_fault(void);
 
 #endif // SYSTEM_H_

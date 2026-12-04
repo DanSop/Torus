@@ -10,23 +10,20 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdio.h>
 
-#define TASK_LIST_MAX      16U
-#define FATAL_MESSAGE_SIZE 96U
-#define MS_PER_SECOND      1000U
+#define TASK_LIST_MAX 16U
+#define MS_PER_SECOND 1000U
 
 static os_fatal_handler_t g_fatalHandler;
 static uint32_t g_cpuClockHz;
-static char g_fatalMessage[FATAL_MESSAGE_SIZE];
 
-static _Noreturn void fatal(const char *reason)
+static _Noreturn void fatal(void)
 {
     taskDISABLE_INTERRUPTS();
 
     if (g_fatalHandler != NULL)
     {
-        g_fatalHandler(reason);
+        g_fatalHandler();
     }
 
     for (;;)
@@ -71,17 +68,15 @@ uint32_t os_cpu_clock_hz(void)
     return g_cpuClockHz;
 }
 
-void os_assert_failed(const char *file, int line)
+void os_assert_failed(void)
 {
-    snprintf(g_fatalMessage, sizeof(g_fatalMessage), "kernel assert at %s:%d", file, line);
-    fatal(g_fatalMessage);
+    fatal();
 }
 
 void vApplicationStackOverflowHook(TaskHandle_t task, char *taskName)
 {
     // The kernel calls this when a task has run past the end of its stack
-    snprintf(g_fatalMessage, sizeof(g_fatalMessage), "stack overflow in task %s", taskName);
-    fatal(g_fatalMessage);
+    fatal();
 }
 
 void os_start(void)
@@ -89,7 +84,7 @@ void os_start(void)
     vTaskStartScheduler();
 
     // Only reached when the kernel could not create its own tasks
-    fatal("scheduler did not start");
+    fatal();
 }
 
 bool os_task_create(const os_task_def_t *def, void *argument)

@@ -48,7 +48,4 @@ void BOARD_CONSOLE_IRQ_HANDLER(void);
 /// @brief HAL tick timer interrupt, once a millisecond
 void BOARD_TICK_IRQ_HANDLER(void);
 
-/// @brief Entry for every fault the CPU reports. Ends in system_fault()
-void HardFault_Handler(void);
-
 #endif // BOARD_H_

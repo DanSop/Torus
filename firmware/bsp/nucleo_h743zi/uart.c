@@ -29,8 +29,6 @@ static ringbuf_t g_txRing;
 static volatile uint32_t g_rxDroppedBytes; // Read from the debugger: growing means the reader is too slow
 static uart_rx_callback_t g_rxCallback;
 
-static bool g_isInitialised;
-
 void BOARD_CONSOLE_IRQ_HANDLER(void)
 {
     bool hasNewData = false;
@@ -105,8 +103,6 @@ bool uart_init(void)
     HAL_NVIC_SetPriority(BOARD_CONSOLE_IRQ, BOARD_CONSOLE_IRQ_PRIORITY, 0U);
     HAL_NVIC_EnableIRQ(BOARD_CONSOLE_IRQ);
 
-    g_isInitialised = true;
-
     return true;
 }
 
@@ -142,21 +138,4 @@ size_t uart_read(uint8_t *data, size_t maxLength)
     }
 
     return count;
-}
-
-void uart_write_blocking(const char *text)
-{
-    if (!g_isInitialised) return;
-
-    for (const char *cursor = text; *cursor != '\0'; cursor++)
-    {
-        while (LL_USART_IsActiveFlag_TXE_TXFNF(BOARD_CONSOLE_USART) == 0U)
-        {
-        }
-        LL_USART_TransmitData8(BOARD_CONSOLE_USART, (uint8_t)*cursor);
-    }
-
-    while (LL_USART_IsActiveFlag_TC(BOARD_CONSOLE_USART) == 0U)
-    {
-    }
 }

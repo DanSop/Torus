@@ -11,7 +11,7 @@ int main(void)
 {
     if (!system_init())
     {
-        system_fault("clock setup failed");
+        system_fault();
     }
 
     os_init(system_fault, system_clock_hz());
@@ -19,7 +19,7 @@ int main(void)
     // Everything else is brought up by the startup task, once the scheduler runs
     if (!task_table_start(TASK_STARTUP))
     {
-        system_fault("startup task was not created");
+        system_fault();
     }
 
     os_start();

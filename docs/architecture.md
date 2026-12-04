@@ -30,8 +30,7 @@ functions instead. A given peripheral is controlled through either the HAL or th
 
 `main` configures the system clocks, creates the startup task and starts the scheduler. The startup task runs at
 the highest priority and initialises the system in three stages: drivers, console and application. After the
-final stage completes, the startup task deletes itself. If a stage fails, the firmware stops and reports a fault
-that identifies the stage.
+final stage completes, the startup task deletes itself. If a stage fails, the firmware stops.
 
 ## Tasks
 
@@ -54,10 +53,8 @@ lowest address of the RAM region, so a main stack overflow causes a fault rather
 
 ## Fault handling
 
-All unrecoverable errors are routed to `system_fault()`. These include processor faults, failed kernel assertions,
-task stack overflows and failures during startup. The function turns on the fault LED and writes the reason to the
-console. By default it then halts so that the state can be examined with a debugger. If `FAULT_RESET_ENABLE` is
-set in `config/config.h`, it resets the system instead.
+Unrecoverable errors, such as a failed kernel assertion, a task stack overflow or a failed startup stage, stop the
+firmware in `system_fault()` with the fault LED on. The cause is then examined with a debugger.
 
 ## Extending the firmware
 

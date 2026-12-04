@@ -21,8 +21,8 @@
 /// @brief Body of a task. It must never return; a task that is done calls os_task_exit()
 typedef void (*os_task_entry_t)(void *argument);
 
-/// @brief Receives the reason for an unrecoverable kernel error and must not return
-typedef void (*os_fatal_handler_t)(const char *reason);
+/// @brief Called on an unrecoverable kernel error. It must not return
+typedef void (*os_fatal_handler_t)(void);
 
 /// @brief Everything needed to create one task
 typedef struct os_task_def

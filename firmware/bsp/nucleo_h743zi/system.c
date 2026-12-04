@@ -1,13 +1,11 @@
 // Own header
 #include "system.h"
 
-// Board wiring and project configuration
+// Board wiring
 #include "board.h"
-#include "config.h"
 
 // Board support
 #include "led.h"
-#include "uart.h"
 
 // Vendor HAL
 #include "stm32h7xx_hal.h"
@@ -87,22 +85,14 @@ void system_reset(void)
     NVIC_SystemReset();
 }
 
-void system_fault(const char *reason)
+void system_fault(void)
 {
     __disable_irq();
 
     led_init();
     led_set(LED_FAULT, true);
 
-    uart_write_blocking("\r\nFAULT: ");
-    uart_write_blocking(reason);
-    uart_write_blocking("\r\n");
-
-#if FAULT_RESET_ENABLE
-    NVIC_SystemReset();
-#else
     for (;;)
     {
     }
-#endif
 }

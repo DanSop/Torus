@@ -7,10 +7,6 @@
 #ifndef CONFIG_H_
 #define CONFIG_H_
 
-#ifndef FAULT_RESET_ENABLE
-#define FAULT_RESET_ENABLE 0 ///< 1 resets after a fatal error; 0 halts so a debugger can inspect it
-#endif
-
 #ifndef LOG_DEBUG_ENABLE
 #define LOG_DEBUG_ENABLE 1 ///< 0 compiles every LOG_DEBUG() call out
 #endif

@@ -33,8 +33,4 @@ size_t uart_write(const uint8_t *data, size_t length);
 /// @warning One reader at a time
 size_t uart_read(uint8_t *data, size_t maxLength);
 
-/// @brief Sends a string by polling, bypassing the transmit buffer
-/// @warning Only for the fault path with interrupts masked. Does nothing before uart_init()
-void uart_write_blocking(const char *text);
-
 #endif // UART_H_

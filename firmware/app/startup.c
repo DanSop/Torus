@@ -20,10 +20,8 @@
 
 // Standard library
 #include <stdbool.h>
-#include <stdio.h>
 
-#define LOG_TAG            "startup"
-#define FAULT_MESSAGE_SIZE 48U
+#define LOG_TAG "startup"
 
 typedef enum startup_state
 {
@@ -32,17 +30,7 @@ typedef enum startup_state
     STARTUP_STATE_APPLICATION,
     STARTUP_STATE_COMPLETE,
     STARTUP_STATE_FAILED,
-    STARTUP_STATE_COUNT,
 } startup_state_t;
-
-static const char *const g_stateNames[STARTUP_STATE_COUNT] = {
-    [STARTUP_STATE_DRIVERS] = "drivers",         [STARTUP_STATE_CONSOLE] = "console",
-    [STARTUP_STATE_APPLICATION] = "application", [STARTUP_STATE_COMPLETE] = "complete",
-    [STARTUP_STATE_FAILED] = "failed",
-};
-
-static startup_state_t g_failedState;
-static char g_faultMessage[FAULT_MESSAGE_SIZE];
 
 static bool init_drivers(void)
 {
@@ -73,14 +61,11 @@ static bool init_application(void)
     return true;
 }
 
-// Moves on when the stage succeeded, otherwise remembers which stage failed
-static startup_state_t next_state(startup_state_t current, bool isOk, startup_state_t next)
+static startup_state_t next_state(bool isOk, startup_state_t next)
 {
-    if (isOk) return next;
+    if (!isOk) return STARTUP_STATE_FAILED;
 
-    g_failedState = current;
-
-    return STARTUP_STATE_FAILED;
+    return next;
 }
 
 void startup_task(void *argument)
@@ -92,15 +77,15 @@ void startup_task(void *argument)
         switch (state)
         {
             case STARTUP_STATE_DRIVERS:
-                state = next_state(state, init_drivers(), STARTUP_STATE_CONSOLE);
+                state = next_state(init_drivers(), STARTUP_STATE_CONSOLE);
                 break;
 
             case STARTUP_STATE_CONSOLE:
-                state = next_state(state, init_console(), STARTUP_STATE_APPLICATION);
+                state = next_state(init_console(), STARTUP_STATE_APPLICATION);
                 break;
 
             case STARTUP_STATE_APPLICATION:
-                state = next_state(state, init_application(), STARTUP_STATE_COMPLETE);
+                state = next_state(init_application(), STARTUP_STATE_COMPLETE);
                 break;
 
             case STARTUP_STATE_COMPLETE:
@@ -109,9 +94,7 @@ void startup_task(void *argument)
 
             case STARTUP_STATE_FAILED:
             default:
-                snprintf(g_faultMessage, sizeof(g_faultMessage), "startup failed in stage: %s",
-                         g_stateNames[g_failedState]);
-                system_fault(g_faultMessage);
+                system_fault();
         }
     }
 }

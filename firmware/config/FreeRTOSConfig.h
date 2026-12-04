@@ -13,8 +13,8 @@
 /// @brief CPU clock the tick timer runs from, as given to os_init()
 uint32_t os_cpu_clock_hz(void);
 
-/// @brief Reports a failed kernel assertion through the fatal error handler
-_Noreturn void os_assert_failed(const char *file, int line);
+/// @brief Stops the firmware through the fatal error handler after a failed kernel assertion
+_Noreturn void os_assert_failed(void);
 
 #define configUSE_PREEMPTION                    1
 #define configUSE_TIME_SLICING                  1
@@ -48,7 +48,7 @@ _Noreturn void os_assert_failed(const char *file, int line);
 #define configGENERATE_RUN_TIME_STATS        0
 #define configUSE_STATS_FORMATTING_FUNCTIONS 0
 
-#define configASSERT(condition) ((condition) ? (void)0 : os_assert_failed(__FILE__, __LINE__))
+#define configASSERT(condition) ((condition) ? (void)0 : os_assert_failed())
 
 /// Cortex-M interrupt priorities, 0 is the most urgent and the STM32H7 implements 4 bits. Handlers more urgent
 /// than the syscall limit are never masked by the kernel and must not call it
