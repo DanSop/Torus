@@ -11,7 +11,7 @@ beneath it (for the most part, there may be exceptions where we see fit).
 |---|---|---|
 | Application | `firmware/app` | Implements the applications of the product that have OS and hardware-dependent components. |
 | Services | `firmware/services` | Implements reusable hardware-independent components. |
-| OS abstraction | `firmware/osal` | Provides tasks, task notifications, timing, mutexes, semaphores, queues, software timers and event flags through a single interface, `os.h`. |
+| OS abstraction | `firmware/osal` | Provides tasks, task notifications, timing, mutexes, semaphores, queues, software timers and event flags through a single interface, `Osal.h`. |
 | Board support | `firmware/bsp` | Provides the hardware drivers behind board-independent interfaces. Each supported board has its own folder. |
 | Utilities | `firmware/util` | Contains small helper modules that have no dependencies. |
 | Configuration | `firmware/config` | Contains the feature switches, the task sizing and the kernel configuration. |
@@ -25,8 +25,8 @@ service code cannot include a vendor header.
 
 ## Tasks
 
-All tasks are statically allocated and defined in one task table in `firmware/app/task_table.c`. The priority and
-the stack size of every task are set together in `firmware/config/task_config.h`, so the whole system is sized in
+All tasks are statically allocated and defined in one task table in `firmware/app/TaskRegistry.c`. The priority and
+the stack size of every task are set together in `firmware/config/TaskConfig.h`, so the whole system is sized in
 one place. The kernel is configured in `firmware/config/FreeRTOSConfig.h`.
 
 ## Memory
@@ -68,9 +68,10 @@ board only through the interfaces in `firmware/bsp/include`.
 
 | File | Contents |
 |---|---|
-| `board.h` | The pins, the peripherals and the interrupt priorities of the board. |
+| `Board.h` | The pins, the peripherals and the interrupt priorities of the board. |
 | `board.mk` | The CPU flags, the source files of the board and the vendor files that it requires. |
-| `system.c` | The clock configuration and the system reset. |
+| `Mcu.c` | The clock configuration and the system reset. |
+| `Interrupts.c` | The interrupt handlers and the interrupt priorities of the board. |
 | Linker script | The memory regions and the placement of the sections. |
 | `stm32h7xx_hal_conf.h` | The configuration of the vendor HAL. |
 

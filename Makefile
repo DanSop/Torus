@@ -78,24 +78,24 @@ KERNEL_DIR := firmware/third_party/FreeRTOS-Kernel
 include firmware/bsp/$(BOARD)/board.mk
 
 APP_SOURCES := \
-    firmware/app/main.c \
-    firmware/app/startup.c \
-    firmware/app/task_table.c \
-    firmware/app/console.c \
-    firmware/app/commands.c \
-    firmware/app/heartbeat.c
+    firmware/app/Main.c \
+    firmware/app/SysStartup.c \
+    firmware/app/TaskRegistry.c \
+    firmware/app/ConsoleTask.c \
+    firmware/app/ConsoleCommands.c \
+    firmware/app/HeartbeatTask.c
 
 SERVICE_SOURCES := \
-    firmware/services/cli/cli.c \
-    firmware/services/cli/line_editor.c \
-    firmware/services/log/log.c \
-    firmware/services/version/version.c
+    firmware/services/cli/Cli.c \
+    firmware/services/cli/LineEditor.c \
+    firmware/services/log/Log.c \
+    firmware/services/version/Version.c
 
 OSAL_SOURCES := \
-    firmware/osal/freertos/os.c
+    firmware/osal/freertos/Osal.c
 
 UTIL_SOURCES := \
-    firmware/util/ringbuf.c
+    firmware/util/RingBuffer.c
 
 KERNEL_SOURCES := \
     $(KERNEL_DIR)/tasks.c \
@@ -207,7 +207,7 @@ $(IMAGE).elf: $(ELF)
 # The version is passed to the code as defines that are only given to version.c. The stamp file is only
 # rewritten when the version text changes. This means that version.c is only recompiled when the version has
 # changed
-VERSION_OBJECT := $(OBJ_DIR)/firmware/services/version/version.o
+VERSION_OBJECT := $(OBJ_DIR)/firmware/services/version/Version.o
 VERSION_STAMP  := $(OBJ_DIR)/version.txt
 VERSION_TEXT   := $(VERSION_STRING) $(GIT_BRANCH) $(GIT_DATE)
 

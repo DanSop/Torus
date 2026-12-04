@@ -2,7 +2,7 @@
 /// @brief Configures the FreeRTOS kernel. The kernel includes this file by name
 ///
 /// All kernel objects are statically allocated. There is no kernel heap, so a task or a mutex only exists if its
-/// memory was reserved at build time. Application code does not use these settings directly. It uses os.h
+/// memory was reserved at build time. Application code does not use these settings directly. It uses Osal.h
 
 #ifndef FREERTOSCONFIG_H_
 #define FREERTOSCONFIG_H_
@@ -10,17 +10,17 @@
 // Standard library
 #include <stdint.h>
 
-/// @brief Returns the frequency of the CPU clock that drives the tick timer, as it was passed to os_init()
-uint32_t os_cpu_clock_hz(void);
+/// @brief Returns the frequency of the CPU clock that drives the tick timer, as it was passed to Osal_Init()
+uint32_t Osal_CpuClockHz(void);
 
 /// @brief Stops the firmware through the fatal error handler after a failed kernel assertion
-_Noreturn void os_assert_failed(void);
+_Noreturn void Osal_AssertFailed(void);
 
 #define configUSE_PREEMPTION                    1
 #define configUSE_TIME_SLICING                  1
 #define configUSE_PORT_OPTIMISED_TASK_SELECTION 1
 #define configUSE_TICKLESS_IDLE                 0
-#define configCPU_CLOCK_HZ                      (os_cpu_clock_hz())
+#define configCPU_CLOCK_HZ                      (Osal_CpuClockHz())
 #define configTICK_RATE_HZ                      1000U
 #define configTICK_TYPE_WIDTH_IN_BITS           TICK_TYPE_WIDTH_32_BITS
 #define configMAX_PRIORITIES                    8
@@ -53,7 +53,7 @@ _Noreturn void os_assert_failed(void);
 #define configGENERATE_RUN_TIME_STATS        0
 #define configUSE_STATS_FORMATTING_FUNCTIONS 0
 
-#define configASSERT(condition) ((condition) ? (void)0 : os_assert_failed())
+#define configASSERT(condition) ((condition) ? (void)0 : Osal_AssertFailed())
 
 /// These are the Cortex-M interrupt priorities. Priority 0 is the most urgent and the STM32H7 implements 4
 /// priority bits. Handlers that are more urgent than the syscall limit are never masked by the kernel and must

@@ -21,11 +21,12 @@ BOARD_DEFINES := \
     -DUSER_VECT_TAB_ADDRESS
 
 BOARD_SOURCES := \
-    $(BOARD_DIR)/system.c \
-    $(BOARD_DIR)/timebase.c \
-    $(BOARD_DIR)/syscalls.c \
-    $(BOARD_DIR)/led.c \
-    $(BOARD_DIR)/uart.c
+    $(BOARD_DIR)/Mcu.c \
+    $(BOARD_DIR)/Interrupts.c \
+    $(BOARD_DIR)/HalTick.c \
+    $(BOARD_DIR)/Syscalls.c \
+    $(BOARD_DIR)/BspLed.c \
+    $(BOARD_DIR)/BspUart.c
 
 VENDOR_INCLUDES := \
     -isystem $(HAL_DIR)/Inc \
