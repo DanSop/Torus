@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 
 #define KEY_CTRL_A    0x01
 #define KEY_CTRL_C    0x03
@@ -257,7 +258,7 @@ static void HistoryNewer(void)
 
 static bool IsMatch(const char *name)
 {
-    return strncmp(name, g_line, g_length) == 0;
+    return strncasecmp(name, g_line, g_length) == 0;
 }
 
 static size_t CommonPrefixLength(const char *first, const char *second, size_t limit)
@@ -325,12 +326,13 @@ static void Complete(void)
         return;
     }
 
-    if (commonLength > g_length)
+    // The typed letters are replaced as well, so that the word gets the spelling of the candidate
+    if (((commonLength > g_length) || (matchCount == 1U)) && (commonLength < sizeof(g_line)))
     {
-        for (size_t i = g_length; i < commonLength; i++)
-        {
-            InsertChar(firstMatch[i]);
-        }
+        memcpy(g_line, firstMatch, commonLength);
+        g_length = commonLength;
+        g_cursor = commonLength;
+        Refresh();
     }
     else if (matchCount > 1U)
     {

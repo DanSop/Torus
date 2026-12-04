@@ -14,6 +14,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 
 #define HELP_COMMAND "help"
 #define HELP_USAGE   "[command]"
@@ -31,7 +32,7 @@ static const Srv_Cli_Command_t *FindCommand(const char *name)
 {
     for (size_t i = 0U; i < g_commandCount; i++)
     {
-        if (strcmp(name, g_commands[i].name) == 0) return &g_commands[i];
+        if (strcasecmp(name, g_commands[i].name) == 0) return &g_commands[i];
     }
 
     return NULL;
@@ -165,7 +166,7 @@ Srv_Cli_Status_t Srv_Cli_Execute(void)
 
     if (argc == 0) return SRV_CLI_STATUS_OK;
 
-    if (strcmp(argv[0], HELP_COMMAND) == 0)
+    if (strcasecmp(argv[0], HELP_COMMAND) == 0)
     {
         status = RunHelp(argc, argv);
     }

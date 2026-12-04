@@ -40,7 +40,7 @@ static Srv_Cli_Status_t RunVersion(int argc, char *argv[])
 
     if (argc != 1) return SRV_CLI_STATUS_USAGE;
 
-    Srv_Cli_Printf("Torus %s\n", version->string);
+    Srv_Cli_Printf("%s\n", version->name);
     Srv_Cli_Printf("board     %s\n", version->board);
     Srv_Cli_Printf("branch    %s\n", version->gitBranch);
     Srv_Cli_Printf("commit    %s %s\n", version->gitHash, version->commitDate);

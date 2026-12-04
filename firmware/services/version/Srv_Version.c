@@ -14,6 +14,7 @@ static const Srv_Version_Info_t g_version = {
     .major      = VERSION_MAJOR,
     .minor      = VERSION_MINOR,
     .patch      = VERSION_PATCH,
+    .name       = VERSION_NAME,
     .string     = VERSION_STRING,
     .gitHash    = VERSION_GIT_HASH,
     .gitBranch  = VERSION_GIT_BRANCH,

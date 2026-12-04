@@ -15,6 +15,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 
 #define MS_PER_SECOND 1000U
 #define LINE_END_SIZE 2U // One byte for the newline and one for the terminator
@@ -91,7 +92,7 @@ bool Srv_Log_LevelFromName(const char *name, Srv_Log_Level_t *level)
 {
     for (uint32_t i = 0U; i < SRV_LOG_LEVEL_COUNT; i++)
     {
-        if (strcmp(name, g_levelNames[i]) == 0)
+        if (strcasecmp(name, g_levelNames[i]) == 0)
         {
             *level = (Srv_Log_Level_t)i;
             return true;

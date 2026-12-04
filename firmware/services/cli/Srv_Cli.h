@@ -4,6 +4,7 @@
 ///
 /// The application supplies the command table and a function that writes to the terminal. It passes the received
 /// bytes to Srv_Cli_Input() and calls Srv_Cli_Execute() when a line is complete. The `help` command is built in.
+/// Command names are matched without regard to upper and lower case.
 /// To add a command, add a row to the command table of the application and write its handler
 
 #ifndef SRV_CLI_H_

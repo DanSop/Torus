@@ -41,7 +41,7 @@ Srv_Log_Level_t Srv_Log_GetLevel(void);
 /// @brief Returns the lower-case name of a level, as the `log` command accepts it
 const char *Srv_Log_LevelName(Srv_Log_Level_t level);
 
-/// @brief Finds a level by its name
+/// @brief Finds a level by its name, without regard to upper and lower case
 /// @param[out] level Receives the level. It is only written when the function returns true
 /// @return false if no level has that name
 bool Srv_Log_LevelFromName(const char *name, Srv_Log_Level_t *level);

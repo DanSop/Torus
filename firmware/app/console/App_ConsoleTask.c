@@ -9,8 +9,7 @@
 #include "App_ConsoleCommands.h"
 #include "App_Task.h"
 
-// Project configuration
-#include "Cfg_App.h"
+// Task priorities and stack sizes
 #include "Cfg_Tasks.h"
 
 // Services
@@ -49,7 +48,7 @@ static Osal_Mutex_t g_lock;
 // The UART interrupt gives this semaphore when received bytes are waiting
 static Osal_Sem_t g_rxSem;
 
-// The prompt shows the name and the version of the firmware. It is written once, in the Init function
+// The prompt shows the version name of the firmware. It is written once, in the Init function
 static char g_prompt[PROMPT_SIZE];
 
 // ---- Private functions ----
@@ -143,7 +142,7 @@ bool App_ConsoleTask_Init(void)
     if (!Osal_MutexCreate(&g_lock)) return false;
     if (!Osal_SemCreate(&g_rxSem)) return false;
 
-    snprintf(g_prompt, sizeof(g_prompt), "%s-v%s> ", CFG_CLI_PROMPT_NAME, version->string);
+    snprintf(g_prompt, sizeof(g_prompt), "%s> ", version->name);
 
     commands = App_ConsoleCommands_Get(&commandCount);
     Srv_Cli_Init(g_prompt, commands, commandCount, App_ConsoleTask_Write);

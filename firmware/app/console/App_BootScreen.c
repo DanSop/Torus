@@ -43,7 +43,7 @@ void App_BootScreen_Print(void)
     }
 
     Srv_Cli_Printf("\n");
-    Srv_Cli_Printf("  Version   %s\n", version->string);
+    Srv_Cli_Printf("  Version   %s\n", version->name);
     Srv_Cli_Printf("  Commit    %s on %s, %s\n", version->gitHash, version->gitBranch, version->commitDate);
     Srv_Cli_Printf("  Board     %s\n", version->board);
     Srv_Cli_Printf("  CPU       %lu MHz\n", (unsigned long)(Bsp_Mcu_ClockHz() / HZ_PER_MHZ));

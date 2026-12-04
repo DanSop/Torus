@@ -8,7 +8,7 @@ ifneq ($(shell echo "sh"),sh)
 $(error This Makefile needs a POSIX shell. On Windows it must be run through build.bat)
 endif
 
-PROJECT := torus
+PRODUCT := Torus
 BOARD   ?= nucleo_h743zi
 
 # Images go to build/ and the object files are below it
@@ -62,12 +62,14 @@ endif
 ifeq ($(GIT_TAG)/$(GIT_DIRTY),v$(VERSION)/0)
 IS_RELEASE     := 1
 VERSION_STRING := $(VERSION)
-IMAGE_NAME     := $(PROJECT)-$(BOARD)-v$(VERSION)
 else
 IS_RELEASE     := 0
-VERSION_STRING := $(VERSION)+g$(GIT_HASH)$(if $(filter 1,$(GIT_DIRTY)),.dirty)
-IMAGE_NAME     := $(PROJECT)-$(BOARD)-v$(VERSION)-g$(GIT_HASH)$(if $(filter 1,$(GIT_DIRTY)),-dirty)
+VERSION_STRING := $(VERSION)-g$(GIT_HASH)$(if $(filter 1,$(GIT_DIRTY)),-dirty)
 endif
+
+# One name identifies a build everywhere: in the prompt, on the boot screen and in the image file names
+VERSION_NAME := $(PRODUCT)-v$(VERSION_STRING)
+IMAGE_NAME   := $(VERSION_NAME)-$(BOARD)
 
 # ---- Sources ----
 
@@ -122,7 +124,7 @@ WARNINGS := -Wall -Wextra -Wno-unused-parameter -Werror -Wundef -Wshadow -Wconve
             -Wswitch-default -Wformat=2 -Wdouble-promotion -Wstrict-prototypes -Wmissing-prototypes
 
 LDFLAGS := $(CPU_FLAGS) -T$(LINKER_SCRIPT) --specs=nano.specs -Wl,--gc-sections \
-           -Wl,-Map=$(OBJ_DIR)/$(PROJECT).map,--cref -Wl,--print-memory-usage
+           -Wl,-Map=$(OBJ_DIR)/$(PRODUCT).map,--cref -Wl,--print-memory-usage
 
 DEFINES :=
 
@@ -154,7 +156,7 @@ $(OBJ_DIR)/firmware/third_party/%.o:       WARNINGS := -w
 
 # ---- Targets ----
 
-ELF   := $(OBJ_DIR)/$(PROJECT).elf
+ELF   := $(OBJ_DIR)/$(PRODUCT).elf
 
 # The compile database lets editors such as clangd use the same flags as the build. Each compile step writes its
 # own entry next to its object file, and the database collects the entries of all C files
@@ -168,7 +170,8 @@ compile_entry     = {"directory":"$(CURDIR)","file":"$(1)","arguments":[$(call c
 IMAGE := $(BUILD_DIR)/$(IMAGE_NAME)
 
 # The vendor code is not formatted
-FORMAT_FILES := $(filter-out firmware/third_party/%,$(wildcard firmware/*/*.[ch] firmware/*/*/*.[ch] firmware/*/*/*/*.[ch]))
+FORMAT_FILES := $(filter-out firmware/third_party/%,\
+                $(wildcard firmware/*/*.[ch] firmware/*/*/*.[ch] firmware/*/*/*/*.[ch]))
 
 .PHONY: all build flash clean format format-check check release release-ready checksums help FORCE
 .DEFAULT_GOAL := all
@@ -200,12 +203,12 @@ $(ELF): $(OBJECTS) $(LINKER_SCRIPT)
 # to it. The image files of earlier versions are deleted first so that build/ only holds the current version
 $(IMAGE).elf: $(ELF)
 	@mkdir -p $(BUILD_DIR)
-	@rm -f $(BUILD_DIR)/$(PROJECT)-$(BOARD)-* $(BUILD_DIR)/SHA256SUMS
+	@rm -f $(BUILD_DIR)/$(PRODUCT)-v*-$(BOARD).* $(BUILD_DIR)/SHA256SUMS
 	@cp $(ELF) $(IMAGE).elf
-	@cp $(OBJ_DIR)/$(PROJECT).map $(IMAGE).map
+	@cp $(OBJ_DIR)/$(PRODUCT).map $(IMAGE).map
 	@$(OBJCOPY) -O binary $(ELF) $(IMAGE).bin
 	@$(OBJCOPY) -O ihex $(ELF) $(IMAGE).hex
-	@echo "Torus $(VERSION_STRING) -> $(IMAGE).elf"
+	@echo "$(VERSION_NAME) -> $(IMAGE).elf"
 
 # The version is passed to the code as defines that are only given to Srv_Version.c. The stamp file is only
 # rewritten when the version text changes. This means that Srv_Version.c is only recompiled when the version has
@@ -224,6 +227,7 @@ $(VERSION_OBJECT): DEFINES := \
     -DVERSION_MINOR=$(word 2,$(VERSION_PARTS))U \
     -DVERSION_PATCH=$(word 3,$(VERSION_PARTS))U \
     -DVERSION_STRING='"$(VERSION_STRING)"' \
+    -DVERSION_NAME='"$(VERSION_NAME)"' \
     -DVERSION_GIT_HASH='"$(GIT_HASH)"' \
     -DVERSION_GIT_BRANCH='"$(GIT_BRANCH)"' \
     -DVERSION_COMMIT_DATE='"$(GIT_DATE)"' \
@@ -263,7 +267,7 @@ endif
 
 checksums: $(IMAGE).elf
 	@cd $(BUILD_DIR) && sha256sum $(IMAGE_NAME).elf $(IMAGE_NAME).bin $(IMAGE_NAME).hex $(IMAGE_NAME).map > SHA256SUMS
-	@echo "Release $(VERSION_STRING) is in $(BUILD_DIR)"
+	@echo "Release $(VERSION_NAME) is in $(BUILD_DIR)"
 
 # The help text is printed by make itself, without starting a shell for every line
 define HELP_TEXT

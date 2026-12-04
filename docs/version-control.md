@@ -21,9 +21,9 @@ named after it.
 
 | Built from | Version string | Image name |
 |---|---|---|
-| A clean working tree on the tag `v0.4.0` | `0.4.0` | `torus-<board>-v0.4.0` |
-| Any other commit | `0.4.0+g1a2b3c4` | `torus-<board>-v0.4.0-g1a2b3c4` |
-| A working tree with uncommitted changes | `0.4.0+g1a2b3c4.dirty` | `torus-<board>-v0.4.0-g1a2b3c4-dirty` |
+| A clean working tree on the tag `v0.4.0` | `0.4.0` | `Torus-v0.4.0-<board>` |
+| Any other commit | `0.4.0-g1a2b3c4` | `Torus-v0.4.0-g1a2b3c4-<board>` |
+| A working tree with uncommitted changes | `0.4.0-g1a2b3c4-dirty` | `Torus-v0.4.0-g1a2b3c4-dirty-<board>` |
 
 The plain version number is used only when the working tree is clean and the current commit carries the matching
 tag. An image that reports `0.4.0` is therefore guaranteed to be that release.
