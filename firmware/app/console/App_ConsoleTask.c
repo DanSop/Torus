@@ -48,8 +48,12 @@ static Osal_Mutex_t g_lock;
 // The UART interrupt gives this semaphore when received bytes are waiting
 static Osal_Sem_t g_rxSem;
 
-// The prompt shows the version name of the firmware. It is written once, in the Init function
+// The prompt shows the version name of the firmware. It is written once, in the EarlyInit function
 static char g_prompt[PROMPT_SIZE];
+
+// This is false until the Init function has created the lock. Until then the terminal is written by polling the
+// UART, and only one thread of execution writes it
+static bool g_isQueued;
 
 // ---- Private functions ----
 
@@ -59,10 +63,16 @@ static void OnRxData(void)
     Osal_SemGiveFromIsr(&g_rxSem);
 }
 
-// Sends the bytes unchanged and waits whenever the transmit buffer is full
+// Sends the bytes unchanged. In queued mode it waits whenever the transmit buffer is full
 static void WriteRaw(const char *data, size_t length)
 {
     size_t sent = 0U;
+
+    if (!g_isQueued)
+    {
+        Bsp_Uart_WritePolled((const uint8_t *)data, length);
+        return;
+    }
 
     while (sent < length)
     {
@@ -77,6 +87,13 @@ static void WriteRaw(const char *data, size_t length)
 
 static void LogSink(const char *line, size_t length)
 {
+    // Before the lock exists there is no command line on the terminal that would have to be redrawn
+    if (!g_isQueued)
+    {
+        App_ConsoleTask_Write(line, length);
+        return;
+    }
+
     Osal_MutexLock(&g_lock);
     Srv_Cli_HideLine();
     App_ConsoleTask_Write(line, length);
@@ -107,45 +124,61 @@ static void HandleByte(char value)
     Osal_MutexUnlock(&g_lock);
 }
 
-static void Run(void *argument)
+static void HandleReceivedBytes(void)
 {
     uint8_t value = 0U;
 
+    while (Bsp_Uart_Read(&value, 1U) == 1U)
+    {
+        HandleByte((char)value);
+    }
+}
+
+static void Run(void *argument)
+{
     g_context.state = APP_TASK_STATE_RUNNING;
 
     Osal_MutexLock(&g_lock);
     Srv_Cli_Start();
     Osal_MutexUnlock(&g_lock);
 
+    // Bytes that arrived before this task started are handled first, because no semaphore was given for them
+    HandleReceivedBytes();
+
     for (;;)
     {
         Osal_SemTake(&g_rxSem, OSAL_WAIT_FOREVER);
         App_Task_MarkActive(&g_context);
-
-        while (Bsp_Uart_Read(&value, 1U) == 1U)
-        {
-            HandleByte((char)value);
-        }
+        HandleReceivedBytes();
     }
 }
 
 // ---- Public functions ----
 
-bool App_ConsoleTask_Init(void)
+void App_ConsoleTask_EarlyInit(void)
 {
     const Srv_Version_Info_t *version = Srv_Version_Get();
     const Srv_Cli_Command_t *commands = NULL;
     size_t commandCount               = 0U;
 
+    snprintf(g_prompt, sizeof(g_prompt), "%s> ", version->name);
+
+    commands = App_ConsoleCommands_Get(&commandCount);
+    Srv_Cli_Init(g_prompt, commands, commandCount, App_ConsoleTask_Write);
+    Srv_Log_Init(LogSink);
+
+    App_BootScreen_Print();
+}
+
+bool App_ConsoleTask_Init(void)
+{
     g_context.state = APP_TASK_STATE_INIT_START;
 
     if (!Osal_MutexCreate(&g_lock)) return false;
     if (!Osal_SemCreate(&g_rxSem)) return false;
 
-    snprintf(g_prompt, sizeof(g_prompt), "%s> ", version->name);
-
-    commands = App_ConsoleCommands_Get(&commandCount);
-    Srv_Cli_Init(g_prompt, commands, commandCount, App_ConsoleTask_Write);
+    // The startup task is the only task that runs at this point, so nothing is writing the terminal right now
+    g_isQueued = true;
 
     g_context.state = APP_TASK_STATE_INIT_DONE;
 
@@ -165,13 +198,7 @@ bool App_ConsoleTask_Start(void)
 
     g_context.state = APP_TASK_STATE_START_START;
 
-    if (!Bsp_Uart_Init()) return false;
-
     Bsp_Uart_SetRxCallback(OnRxData);
-    Srv_Log_Init(LogSink);
-
-    // The boot screen is printed here so that it appears before the first log line
-    App_BootScreen_Print();
 
     if (!Osal_TaskCreate(&def, NULL)) return false;
 
@@ -187,9 +214,13 @@ const App_Task_Context_t *App_ConsoleTask_Context(void)
 
 void App_ConsoleTask_Write(const char *data, size_t length)
 {
-    size_t start = 0U;
+    bool isLocked = g_isQueued;
+    size_t start  = 0U;
 
-    Osal_MutexLock(&g_lock);
+    if (isLocked)
+    {
+        Osal_MutexLock(&g_lock);
+    }
 
     for (size_t i = 0U; i < length; i++)
     {
@@ -201,5 +232,8 @@ void App_ConsoleTask_Write(const char *data, size_t length)
     }
     WriteRaw(&data[start], length - start);
 
-    Osal_MutexUnlock(&g_lock);
+    if (isLocked)
+    {
+        Osal_MutexUnlock(&g_lock);
+    }
 }

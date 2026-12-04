@@ -143,3 +143,15 @@ size_t Bsp_Uart_Read(uint8_t *data, size_t maxLength)
 
     return count;
 }
+
+void Bsp_Uart_WritePolled(const uint8_t *data, size_t length)
+{
+    for (size_t i = 0U; i < length; i++)
+    {
+        while (LL_USART_IsActiveFlag_TXE_TXFNF(BSP_BOARD_CONSOLE_USART) == 0U)
+        {
+        }
+
+        LL_USART_TransmitData8(BSP_BOARD_CONSOLE_USART, data[i]);
+    }
+}

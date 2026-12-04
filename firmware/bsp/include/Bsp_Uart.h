@@ -32,6 +32,11 @@ void Bsp_Uart_SetRxCallback(Bsp_Uart_RxCallback_t callback);
 /// @warning Only one writer may call this function at a time. The callers must serialise their access
 size_t Bsp_Uart_Write(const uint8_t *data, size_t length);
 
+/// @brief Sends bytes by polling the UART, without the transmit buffer and without the transmit interrupt
+/// @warning Use this function only while nothing is queued with Bsp_Uart_Write(), for example before the
+/// scheduler runs. It blocks until the last byte has been handed to the UART
+void Bsp_Uart_WritePolled(const uint8_t *data, size_t length);
+
 /// @brief Takes received bytes out of the receive buffer
 /// @return The number of bytes copied to data, or 0 when no bytes are waiting
 /// @warning Only one reader may call this function at a time
