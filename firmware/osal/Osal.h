@@ -3,15 +3,15 @@
 /// semaphores, queues, software timers and event flags
 ///
 /// Application code and service code use this interface and never call the kernel directly. The kernel behind the
-/// interface is selected by the OsalPort.h and Osal.c files that are built. All objects are statically allocated.
-/// The caller owns the storage of each object, so an object exists for the whole run time and creating one
-/// cannot fail for lack of memory
+/// interface is selected by the Osal_Port.h and Osal_FreeRtos.c files that are built. All objects are statically
+/// allocated. The caller owns the storage of each object, so an object exists for the whole run time and creating
+/// one cannot fail for lack of memory
 
 #ifndef OSAL_H_
 #define OSAL_H_
 
 // Kernel-specific storage types
-#include "OsalPort.h"
+#include "Osal_Port.h"
 
 // Standard library
 #include <stdbool.h>

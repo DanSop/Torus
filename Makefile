@@ -75,27 +75,27 @@ KERNEL_DIR := firmware/third_party/FreeRTOS-Kernel
 
 # The board file sets these variables: CPU_FLAGS, BOARD_DIR, BOARD_DEFINES, BOARD_SOURCES, VENDOR_SOURCES,
 # VENDOR_INCLUDES, KERNEL_PORT_DIR and LINKER_SCRIPT
-include firmware/bsp/$(BOARD)/board.mk
+include firmware/bsp/$(BOARD)/Bsp_Board.mk
 
 APP_SOURCES := \
-    firmware/app/Main.c \
-    firmware/app/SysStartup.c \
-    firmware/app/TaskRegistry.c \
-    firmware/app/ConsoleTask.c \
-    firmware/app/ConsoleCommands.c \
-    firmware/app/HeartbeatTask.c
+    firmware/app/App_Main.c \
+    firmware/app/App_SystemStartup.c \
+    firmware/app/App_TaskRegistry.c \
+    firmware/app/App_ConsoleTask.c \
+    firmware/app/App_ConsoleCommands.c \
+    firmware/app/App_HeartbeatTask.c
 
 SERVICE_SOURCES := \
-    firmware/services/cli/Cli.c \
-    firmware/services/cli/LineEditor.c \
-    firmware/services/log/Log.c \
-    firmware/services/version/Version.c
+    firmware/services/cli/Srv_Cli.c \
+    firmware/services/cli/Srv_LineEditor.c \
+    firmware/services/log/Srv_Log.c \
+    firmware/services/version/Srv_Version.c
 
 OSAL_SOURCES := \
-    firmware/osal/freertos/Osal.c
+    firmware/osal/freertos/Osal_FreeRtos.c
 
 UTIL_SOURCES := \
-    firmware/util/RingBuffer.c
+    firmware/util/Util_RingBuffer.c
 
 KERNEL_SOURCES := \
     $(KERNEL_DIR)/tasks.c \
@@ -173,7 +173,7 @@ FORMAT_FILES := $(filter-out firmware/third_party/%,$(wildcard firmware/*/*.[ch]
 all build: $(IMAGE).elf $(DATABASE)
 
 # Everything is rebuilt when the flags or the source lists change
-$(OBJECTS): Makefile firmware/bsp/$(BOARD)/board.mk
+$(OBJECTS): Makefile firmware/bsp/$(BOARD)/Bsp_Board.mk
 
 $(OBJ_DIR)/%.o: %.c
 	@mkdir -p $(dir $@)
@@ -204,10 +204,10 @@ $(IMAGE).elf: $(ELF)
 	@$(OBJCOPY) -O ihex $(ELF) $(IMAGE).hex
 	@echo "Torus $(VERSION_STRING) -> $(IMAGE).elf"
 
-# The version is passed to the code as defines that are only given to version.c. The stamp file is only
-# rewritten when the version text changes. This means that version.c is only recompiled when the version has
+# The version is passed to the code as defines that are only given to Srv_Version.c. The stamp file is only
+# rewritten when the version text changes. This means that Srv_Version.c is only recompiled when the version has
 # changed
-VERSION_OBJECT := $(OBJ_DIR)/firmware/services/version/Version.o
+VERSION_OBJECT := $(OBJ_DIR)/firmware/services/version/Srv_Version.o
 VERSION_STAMP  := $(OBJ_DIR)/version.txt
 VERSION_TEXT   := $(VERSION_STRING) $(GIT_BRANCH) $(GIT_DATE)
 

@@ -25,8 +25,8 @@ service code cannot include a vendor header.
 
 ## Tasks
 
-All tasks are statically allocated and defined in one task table in `firmware/app/TaskRegistry.c`. The priority and
-the stack size of every task are set together in `firmware/config/TaskConfig.h`, so the whole system is sized in
+All tasks are statically allocated and defined in one task table in `firmware/app/App_TaskRegistry.c`. The priority and
+the stack size of every task are set together in `firmware/config/Cfg_Tasks.h`, so the whole system is sized in
 one place. The kernel is configured in `firmware/config/FreeRTOSConfig.h`.
 
 ## Memory
@@ -68,10 +68,10 @@ board only through the interfaces in `firmware/bsp/include`.
 
 | File | Contents |
 |---|---|
-| `Board.h` | The pins, the peripherals and the interrupt priorities of the board. |
-| `board.mk` | The CPU flags, the source files of the board and the vendor files that it requires. |
-| `Mcu.c` | The clock configuration and the system reset. |
-| `Interrupts.c` | The interrupt handlers and the interrupt priorities of the board. |
+| `Bsp_Board.h` | The pins, the peripherals and the interrupt priorities of the board. |
+| `Bsp_Board.mk` | The CPU flags, the source files of the board and the vendor files that it requires. |
+| `Bsp_Mcu.c` | The clock configuration and the system reset. |
+| `Bsp_Interrupts.c` | The interrupt handlers and the interrupt priorities of the board. |
 | Linker script | The memory regions and the placement of the sections. |
 | `stm32h7xx_hal_conf.h` | The configuration of the vendor HAL. |
 

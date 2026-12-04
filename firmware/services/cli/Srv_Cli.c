@@ -1,0 +1,219 @@
+/// @file
+/// @brief Implements the command lookup, the argument splitting and the built-in help command
+
+// Own header
+#include "Srv_Cli.h"
+
+// Project configuration and the line editor
+#include "Cfg_App.h"
+#include "Srv_LineEditor.h"
+
+// Standard library
+#include <stdarg.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+
+#define HELP_COMMAND "help"
+#define HELP_USAGE   "[command]"
+#define HELP_TEXT    "List the commands, or describe one"
+
+// ---- Private variables ----
+
+static const Srv_Cli_Command_t *g_commands;
+static size_t g_commandCount;
+static Srv_Cli_Write_t g_write;
+
+// ---- Private functions ----
+
+static const Srv_Cli_Command_t *FindCommand(const char *name)
+{
+    for (size_t i = 0U; i < g_commandCount; i++)
+    {
+        if (strcmp(name, g_commands[i].name) == 0) return &g_commands[i];
+    }
+
+    return NULL;
+}
+
+// Returns the names that are offered for Tab completion. The built-in help command comes first
+static const char *CandidateName(size_t index)
+{
+    if (index == 0U) return HELP_COMMAND;
+    if (index > g_commandCount) return NULL;
+
+    return g_commands[index - 1U].name;
+}
+
+// Splits the line into words in place. Double quotes keep spaces inside one word
+static bool SplitWords(char *line, char *argv[], int *argc)
+{
+    char *cursor = line;
+    int count    = 0;
+
+    for (;;)
+    {
+        while (*cursor == ' ')
+        {
+            cursor++;
+        }
+        if (*cursor == '\0') break;
+
+        if (count >= (int)CFG_CLI_ARGS_MAX) return false;
+
+        if (*cursor == '"')
+        {
+            cursor++;
+            argv[count] = cursor;
+            while ((*cursor != '\0') && (*cursor != '"'))
+            {
+                cursor++;
+            }
+        }
+        else
+        {
+            argv[count] = cursor;
+            while ((*cursor != '\0') && (*cursor != ' '))
+            {
+                cursor++;
+            }
+        }
+        count++;
+
+        if (*cursor == '\0') break;
+
+        *cursor = '\0';
+        cursor++;
+    }
+
+    *argc = count;
+
+    return true;
+}
+
+static void PrintUsage(const char *name, const char *usage)
+{
+    Srv_Cli_Printf("usage: %s %s\n", name, usage);
+}
+
+static Srv_Cli_Status_t RunHelp(int argc, char *argv[])
+{
+    const Srv_Cli_Command_t *command = NULL;
+
+    if (argc == 1)
+    {
+        Srv_Cli_Printf("  %-10s %s\n", HELP_COMMAND, HELP_TEXT);
+        for (size_t i = 0U; i < g_commandCount; i++)
+        {
+            Srv_Cli_Printf("  %-10s %s\n", g_commands[i].name, g_commands[i].help);
+        }
+
+        return SRV_CLI_STATUS_OK;
+    }
+
+    if (argc != 2) return SRV_CLI_STATUS_USAGE;
+
+    command = FindCommand(argv[1]);
+    if (command == NULL)
+    {
+        Srv_Cli_Printf("unknown command: %s\n", argv[1]);
+        return SRV_CLI_STATUS_ERROR;
+    }
+
+    PrintUsage(command->name, command->usage);
+    Srv_Cli_Printf("%s\n", command->help);
+
+    return SRV_CLI_STATUS_OK;
+}
+
+// ---- Public functions ----
+
+void Srv_Cli_Init(const Srv_Cli_Command_t *commands, size_t commandCount, Srv_Cli_Write_t write)
+{
+    g_commands     = commands;
+    g_commandCount = commandCount;
+    g_write        = write;
+
+    Srv_LineEditor_Init(CFG_CLI_PROMPT, write, CandidateName);
+}
+
+void Srv_Cli_Start(void)
+{
+    Srv_LineEditor_Start();
+}
+
+bool Srv_Cli_Input(char value)
+{
+    return Srv_LineEditor_Input(value);
+}
+
+void Srv_Cli_Execute(void)
+{
+    char *argv[CFG_CLI_ARGS_MAX];
+    const Srv_Cli_Command_t *command = NULL;
+    int argc                         = 0;
+
+    if (!SplitWords(Srv_LineEditor_Line(), argv, &argc))
+    {
+        Srv_Cli_Printf("too many words, the limit is %u\n", (unsigned int)CFG_CLI_ARGS_MAX);
+        return;
+    }
+
+    if (argc == 0) return;
+
+    if (strcmp(argv[0], HELP_COMMAND) == 0)
+    {
+        if (RunHelp(argc, argv) == SRV_CLI_STATUS_USAGE)
+        {
+            PrintUsage(HELP_COMMAND, HELP_USAGE);
+        }
+
+        return;
+    }
+
+    command = FindCommand(argv[0]);
+    if (command == NULL)
+    {
+        Srv_Cli_Printf("unknown command: %s (try 'help')\n", argv[0]);
+        return;
+    }
+
+    if (command->handler(argc, argv) == SRV_CLI_STATUS_USAGE)
+    {
+        PrintUsage(command->name, command->usage);
+    }
+}
+
+void Srv_Cli_Printf(const char *format, ...)
+{
+    char text[CFG_CLI_OUTPUT_SIZE];
+    va_list arguments;
+    size_t length = 0U;
+    int written   = 0;
+
+    va_start(arguments, format);
+    written = vsnprintf(text, sizeof(text), format, arguments);
+    va_end(arguments);
+
+    if (written <= 0) return;
+
+    // The text that did not fit has already been cut by vsnprintf
+    length = (size_t)written;
+    if (length >= sizeof(text))
+    {
+        length = sizeof(text) - 1U;
+    }
+
+    g_write(text, length);
+}
+
+void Srv_Cli_HideLine(void)
+{
+    Srv_LineEditor_Hide();
+}
+
+void Srv_Cli_ShowLine(void)
+{
+    Srv_LineEditor_Show();
+}

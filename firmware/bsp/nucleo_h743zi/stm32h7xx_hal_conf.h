@@ -2,7 +2,7 @@
 /// @brief Configures the vendor HAL: the modules that are built and the clock values of the board
 ///
 /// The HAL includes this file by name. When a module is enabled here, its source file must also be added to
-/// board.mk
+/// Bsp_Board.mk
 
 #ifndef STM32H7XX_HAL_CONF_H_
 #define STM32H7XX_HAL_CONF_H_
