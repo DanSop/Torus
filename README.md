@@ -1,7 +1,10 @@
 # Torus
 
-Embedded firmware for an STM32H7 development board. It is a layered FreeRTOS application with a serial console,
-built with GNU Make and the Arm GNU Toolchain.
+Torus is a base for embedded firmware projects. It provides a layered FreeRTOS application with a serial
+console, and it is built with GNU Make and the Arm GNU Toolchain.
+
+The code that depends on a board is kept in one folder, so the same base can be used for other hardware. The
+board it supports today is the ST NUCLEO-H743ZI.
 
 ## Getting started
 
