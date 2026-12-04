@@ -32,7 +32,7 @@ typedef struct TaskEntry
 
 // ---- Private variables ----
 
-// The console comes first so that the tasks after it can log while they start
+// The startup task initialises and starts the tasks in the order of this table
 static const TaskEntry_t g_tasks[] = {
     {
         .name    = "console",

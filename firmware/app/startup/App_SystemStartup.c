@@ -22,9 +22,10 @@
 // Standard library
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #define LOG_TAG       "startup"
-#define HALT_DELAY_MS 100U // This delay lets the error message leave the UART before the firmware halts
+#define HALT_DELAY_MS 100U // This is long enough for the error message to leave the UART
 
 typedef enum StartupState
 {
@@ -49,6 +50,16 @@ static StartupState_t NextState(bool isOk, StartupState_t next)
     return next;
 }
 
+// Waits for the error message to leave the UART without giving the CPU to the tasks that are already created
+static void WaitBeforeHalt(void)
+{
+    uint32_t startMs = Osal_TimeMs();
+
+    while ((Osal_TimeMs() - startMs) < HALT_DELAY_MS)
+    {
+    }
+}
+
 static void Run(void *argument)
 {
     StartupState_t state = STARTUP_STATE_INIT;
@@ -71,7 +82,7 @@ static void Run(void *argument)
 
             case STARTUP_STATE_FAILED:
             default:
-                Osal_DelayMs(HALT_DELAY_MS);
+                WaitBeforeHalt();
                 Bsp_Mcu_Halt();
         }
     }
