@@ -173,7 +173,7 @@ IMAGE := $(BUILD_DIR)/$(IMAGE_NAME)
 FORMAT_FILES := $(filter-out firmware/third_party/%,\
                 $(wildcard firmware/*/*.[ch] firmware/*/*/*.[ch] firmware/*/*/*/*.[ch]))
 
-.PHONY: all build flash clean format format-check check release release-ready checksums help FORCE
+.PHONY: all build flash clean format format-check check release release-ready help FORCE
 .DEFAULT_GOAL := all
 
 all build: $(IMAGE).elf $(DATABASE)
@@ -254,7 +254,8 @@ check:
 release:
 	@$(MAKE) release-ready
 	@$(MAKE) check
-	@$(MAKE) checksums
+	@cd $(BUILD_DIR) && sha256sum $(IMAGE_NAME).elf $(IMAGE_NAME).bin $(IMAGE_NAME).hex $(IMAGE_NAME).map > SHA256SUMS
+	@echo "Release $(VERSION_NAME) is in $(BUILD_DIR)"
 
 release-ready:
 ifeq ($(GIT_DIRTY),1)
@@ -264,10 +265,6 @@ else ifneq ($(IS_RELEASE),1)
 	@echo "HEAD is not tagged v$(VERSION). Tag it first with: git tag -a v$(VERSION) -m \"<what this version adds>\""
 	@exit 1
 endif
-
-checksums: $(IMAGE).elf
-	@cd $(BUILD_DIR) && sha256sum $(IMAGE_NAME).elf $(IMAGE_NAME).bin $(IMAGE_NAME).hex $(IMAGE_NAME).map > SHA256SUMS
-	@echo "Release $(VERSION_NAME) is in $(BUILD_DIR)"
 
 # The help text is printed by make itself, without starting a shell for every line
 define HELP_TEXT

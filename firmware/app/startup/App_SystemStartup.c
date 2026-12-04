@@ -23,7 +23,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#define LOG_TAG "startup"
+#define LOG_TAG       "startup"
+#define HALT_DELAY_MS 100U // This delay lets the error message leave the UART before the firmware halts
 
 typedef enum StartupState
 {
@@ -70,6 +71,7 @@ static void Run(void *argument)
 
             case STARTUP_STATE_FAILED:
             default:
+                Osal_DelayMs(HALT_DELAY_MS);
                 Bsp_Mcu_Halt();
         }
     }

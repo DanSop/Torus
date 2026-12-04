@@ -2,7 +2,8 @@
 /// @brief Configures the vendor HAL: the modules that are built and the clock values of the board
 ///
 /// The HAL includes this file by name. When a module is enabled here, its source file must also be added to
-/// Bsp_Board.mk
+/// Bsp_Board.mk. The flash module is the exception. It is enabled only for its header, which the clock setup of
+/// the HAL needs to set the flash wait states
 
 #ifndef STM32H7XX_HAL_CONF_H_
 #define STM32H7XX_HAL_CONF_H_

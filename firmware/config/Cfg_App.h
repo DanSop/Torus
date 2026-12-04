@@ -3,18 +3,13 @@
 /// constants
 ///
 /// Each switch is 0 or 1 and is tested with #if. A misspelt switch therefore produces a -Wundef warning and is not
-/// silently treated as off. A build can override a switch with -D, for example -DCFG_LOG_DEBUG_ENABLE=0
+/// silently treated as off
 
 #ifndef CFG_APP_H_
 #define CFG_APP_H_
 
-#ifndef CFG_LOG_DEBUG_ENABLE
 #define CFG_LOG_DEBUG_ENABLE 1 ///< Setting this to 0 removes every SRV_LOG_DEBUG() call from the build
-#endif
-
-#ifndef CFG_LOG_COLOR_ENABLE
 #define CFG_LOG_COLOR_ENABLE 1 ///< Setting this to 0 removes the colour codes from the log lines
-#endif
 
 #define CFG_LOG_LINE_SIZE 160U ///< The longest log line in bytes. Longer lines are cut
 

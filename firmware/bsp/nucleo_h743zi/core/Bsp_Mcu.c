@@ -8,8 +8,8 @@
 #include "Bsp_Board.h"
 
 // Board support
-#include "Bsp_Led.h"
 #include "Bsp_Interrupts.h"
+#include "Bsp_Led.h"
 
 // Vendor HAL
 #include "stm32h7xx_hal.h"

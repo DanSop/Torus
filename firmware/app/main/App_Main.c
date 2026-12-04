@@ -27,6 +27,8 @@ int main(void)
         Bsp_Mcu_Halt();
     }
 
+    Osal_Init(Bsp_Mcu_Halt, Bsp_Mcu_ClockHz());
+
     if (!Bsp_Uart_Init())
     {
         Bsp_Mcu_Halt();
@@ -34,8 +36,6 @@ int main(void)
 
     // The terminal works from here on, so the boot screen and the log lines of the startup are visible
     App_ConsoleTask_EarlyInit();
-
-    Osal_Init(Bsp_Mcu_Halt, Bsp_Mcu_ClockHz());
 
     // The startup task initialises and starts every other task once the scheduler is running
     if (!App_SystemStartup_Create())

@@ -132,18 +132,6 @@ size_t Bsp_Uart_Write(const uint8_t *data, size_t length)
     return queued;
 }
 
-size_t Bsp_Uart_Read(uint8_t *data, size_t maxLength)
-{
-    size_t count = 0U;
-
-    while ((count < maxLength) && Util_RingBuffer_Pop(&g_rxRing, &data[count]))
-    {
-        count++;
-    }
-
-    return count;
-}
-
 void Bsp_Uart_WritePolled(const uint8_t *data, size_t length)
 {
     for (size_t i = 0U; i < length; i++)
@@ -154,4 +142,16 @@ void Bsp_Uart_WritePolled(const uint8_t *data, size_t length)
 
         LL_USART_TransmitData8(BSP_BOARD_CONSOLE_USART, data[i]);
     }
+}
+
+size_t Bsp_Uart_Read(uint8_t *data, size_t maxLength)
+{
+    size_t count = 0U;
+
+    while ((count < maxLength) && Util_RingBuffer_Pop(&g_rxRing, &data[count]))
+    {
+        count++;
+    }
+
+    return count;
 }

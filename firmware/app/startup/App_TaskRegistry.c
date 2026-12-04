@@ -9,10 +9,14 @@
 #include "App_HeartbeatTask.h"
 #include "App_Task.h"
 
+// Services
+#include "Srv_Log.h"
+
 // Standard library
 #include <stdbool.h>
 #include <stddef.h>
 
+#define LOG_TAG    "startup"
 #define TASK_COUNT (sizeof(g_tasks) / sizeof(g_tasks[0]))
 
 typedef bool (*TaskStepFunction_t)(void);
@@ -50,7 +54,11 @@ bool App_TaskRegistry_InitAll(void)
 {
     for (size_t i = 0U; i < TASK_COUNT; i++)
     {
-        if (!g_tasks[i].init()) return false;
+        if (!g_tasks[i].init())
+        {
+            SRV_LOG_ERROR(LOG_TAG, "the %s task failed to initialise", g_tasks[i].name);
+            return false;
+        }
     }
 
     return true;
@@ -60,7 +68,11 @@ bool App_TaskRegistry_StartAll(void)
 {
     for (size_t i = 0U; i < TASK_COUNT; i++)
     {
-        if (!g_tasks[i].start()) return false;
+        if (!g_tasks[i].start())
+        {
+            SRV_LOG_ERROR(LOG_TAG, "the %s task failed to start", g_tasks[i].name);
+            return false;
+        }
     }
 
     return true;

@@ -11,9 +11,9 @@
 #include "Bsp_Board.h"
 
 // Board support
-#include "Bsp_Uart.h"
 #include "Bsp_HalTick.h"
 #include "Bsp_Mcu.h"
+#include "Bsp_Uart.h"
 
 // Vendor HAL
 #include "stm32h7xx_hal.h"

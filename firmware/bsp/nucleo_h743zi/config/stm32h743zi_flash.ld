@@ -1,4 +1,5 @@
-/* STM32H743ZI, application running from internal flash. No bootloader, no heap. */
+/* This linker script places the application in the internal flash of the STM32H743ZI. There is no bootloader
+   and no heap */
 
 ENTRY(Reset_Handler)
 
@@ -11,7 +12,7 @@ MEMORY
     RAM_D3 (rw) : ORIGIN = 0x38000000, LENGTH = 64K    /* SRAM4 */
 }
 
-/* Stack of main() and of every interrupt handler. Tasks have their own stacks in .bss */
+/* This is the stack of main() and of every interrupt handler. The tasks have their own stacks in .bss */
 _main_stack_size = 0x1000;
 
 SECTIONS
@@ -80,8 +81,8 @@ SECTIONS
         PROVIDE_HIDDEN(__fini_array_end = .);
     } > FLASH
 
-    /* First thing in RAM: a main stack overflow runs off the bottom of the RAM region and faults at once,
-       instead of quietly overwriting .data or .bss */
+    /* The stack is the first thing in RAM. An overflow of this stack therefore runs off the bottom of the RAM
+       region and faults at once, instead of quietly overwriting .data or .bss */
     .stack (NOLOAD) :
     {
         . = ALIGN(8);

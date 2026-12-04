@@ -16,7 +16,7 @@ The firmware version follows the `MAJOR.MINOR.PATCH` format and is stored in the
 ## Version string
 
 The build combines the version number with the state of the git repository to form the version string. The
-firmware reports this string in its startup banner and in the output of the `version` command. The image files are
+firmware reports this string on its boot screen and in the output of the `version` command. The image files are
 named after it.
 
 | Built from | Version string | Image name |
