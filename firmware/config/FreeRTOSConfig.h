@@ -66,7 +66,7 @@ _Noreturn void os_assert_failed(void);
 #define xPortSysTickHandler              SysTick_Handler
 
 #define INCLUDE_vTaskDelete                 1
-#define INCLUDE_vTaskDelay                  1 // NOLINT(CS25) because the kernel defines this name
+#define INCLUDE_vTaskDelay                  1
 #define INCLUDE_xTaskDelayUntil             1
 #define INCLUDE_vTaskSuspend                1 ///< This is needed to block without a timeout
 #define INCLUDE_xTaskGetSchedulerState      1

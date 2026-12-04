@@ -67,7 +67,7 @@ endif
 
 # ---- Sources ----
 
-KERNEL_DIR := third_party/FreeRTOS-Kernel
+KERNEL_DIR := firmware/third_party/FreeRTOS-Kernel
 
 # The board file sets these variables: CPU_FLAGS, BOARD_DIR, BOARD_DEFINES, BOARD_SOURCES, VENDOR_SOURCES,
 # VENDOR_INCLUDES, KERNEL_PORT_DIR and LINKER_SCRIPT
@@ -138,17 +138,18 @@ $(OBJ_DIR)/firmware/util/%.o:     INCLUDES := $(UTIL_INCLUDES)
 $(OBJ_DIR)/firmware/bsp/%.o:      INCLUDES := $(BSP_INCLUDES) -I$(BOARD_DIR) $(CONFIG_INCLUDES) \
                                                 $(UTIL_INCLUDES) $(VENDOR_INCLUDES)
 $(OBJ_DIR)/firmware/bsp/%.o:      DEFINES  := $(BOARD_DEFINES)
-$(OBJ_DIR)/third_party/%.o:       INCLUDES := $(VENDOR_INCLUDES) $(KERNEL_INCLUDES) -I$(BOARD_DIR) \
+$(OBJ_DIR)/firmware/third_party/%.o:       INCLUDES := $(VENDOR_INCLUDES) $(KERNEL_INCLUDES) -I$(BOARD_DIR) \
                                                 $(CONFIG_INCLUDES)
-$(OBJ_DIR)/third_party/%.o:       DEFINES  := $(BOARD_DEFINES)
-$(OBJ_DIR)/third_party/%.o:       WARNINGS := -w
+$(OBJ_DIR)/firmware/third_party/%.o:       DEFINES  := $(BOARD_DEFINES)
+$(OBJ_DIR)/firmware/third_party/%.o:       WARNINGS := -w
 
 # ---- Targets ----
 
 ELF   := $(OBJ_DIR)/$(PROJECT).elf
 IMAGE := $(BUILD_DIR)/$(IMAGE_NAME)
 
-FORMAT_FILES := $(wildcard firmware/*/*.[ch] firmware/*/*/*.[ch])
+# The vendor code is not formatted
+FORMAT_FILES := $(filter-out firmware/third_party/%,$(wildcard firmware/*/*.[ch] firmware/*/*/*.[ch]))
 
 .PHONY: all build flash clean format format-check check release release-ready checksums help FORCE
 .DEFAULT_GOAL := all

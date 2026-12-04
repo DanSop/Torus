@@ -15,11 +15,11 @@
 #define HAL_RCC_MODULE_ENABLED
 
 #define HSE_VALUE            8000000UL ///< The 8 MHz clock from the ST-LINK, which is fed into the HSE input
-#define HSE_STARTUP_TIMEOUT  100UL     // NOLINT(CS25) because the HAL defines this name. The value is in milliseconds
+#define HSE_STARTUP_TIMEOUT  100UL     ///< The value is in milliseconds
 #define CSI_VALUE            4000000UL
 #define HSI_VALUE            64000000UL
 #define LSE_VALUE            32768UL
-#define LSE_STARTUP_TIMEOUT  5000UL // NOLINT(CS25) because the HAL defines this name. The value is in milliseconds
+#define LSE_STARTUP_TIMEOUT  5000UL ///< The value is in milliseconds
 #define LSI_VALUE            32000UL
 #define EXTERNAL_CLOCK_VALUE 12288000UL ///< The I2S_CKIN clock, which is not connected on this board
 

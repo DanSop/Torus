@@ -2,8 +2,8 @@
 # Cortex-M7 core and a double-precision FPU
 
 BOARD_DIR  := firmware/bsp/nucleo_h743zi
-HAL_DIR    := third_party/stm32h7xx_hal_driver
-DEVICE_DIR := third_party/cmsis_device_h7
+HAL_DIR    := firmware/third_party/stm32h7xx_hal_driver
+DEVICE_DIR := firmware/third_party/cmsis_device_h7
 
 CPU_FLAGS := -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb
 
@@ -30,7 +30,7 @@ BOARD_SOURCES := \
 VENDOR_INCLUDES := \
     -isystem $(HAL_DIR)/Inc \
     -isystem $(DEVICE_DIR)/Include \
-    -isystem third_party/cmsis_core/Include
+    -isystem firmware/third_party/cmsis_core/Include
 
 VENDOR_SOURCES := \
     $(DEVICE_DIR)/Source/Templates/gcc/startup_stm32h743xx.s \
