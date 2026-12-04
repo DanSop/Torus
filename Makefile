@@ -1,17 +1,17 @@
-# Torus firmware build.
+# This Makefile builds the Torus firmware.
 #
-# Use build.sh or build.bat, or call make directly:
+# Use build.sh or build.bat to run it. It can also be called directly:
 #   make [BOARD=<board>] [V=1] <target>
-# "make help" lists the targets. The recipes need a POSIX shell; on Windows, build.bat provides one.
+# Run "make help" to list the targets. The recipes need a POSIX shell. On Windows build.bat provides one.
 
 ifneq ($(shell echo "sh"),sh)
-$(error This Makefile needs a POSIX shell. On Windows, build through build.bat)
+$(error This Makefile needs a POSIX shell. On Windows it must be run through build.bat)
 endif
 
 PROJECT := torus
 BOARD   ?= nucleo_h743zi
 
-# Images go to build/, object files below it
+# Images go to build/, object files are below it
 BUILD_DIR := build
 OBJ_DIR   := $(BUILD_DIR)/obj/$(BOARD)
 
@@ -20,20 +20,22 @@ OBJCOPY := arm-none-eabi-objcopy
 
 MAKEFLAGS += --no-print-directory
 
-# V=1 shows the full command lines
+# Setting V=1 shows the full command line of every step
 ifeq ($(V),1)
 Q :=
 else
 Q := @
 endif
 
-# ---- Version: the VERSION file plus the git state ----
+# ---- Version ----
+
+# The version is taken from the VERSION file and from the state of the git repository
 
 VERSION       := $(strip $(shell cat VERSION))
 VERSION_PARTS := $(subst ., ,$(VERSION))
 
 ifneq ($(words $(VERSION_PARTS)),3)
-$(error VERSION must hold MAJOR.MINOR.PATCH, found '$(VERSION)')
+$(error The VERSION file must contain MAJOR.MINOR.PATCH but it contains '$(VERSION)')
 endif
 
 GIT_HASH   := $(shell git rev-parse --short=7 HEAD 2>/dev/null)
@@ -42,14 +44,14 @@ GIT_DATE   := $(shell git log -1 --format=%cs 2>/dev/null)
 GIT_TAG    := $(shell git describe --tags --exact-match HEAD 2>/dev/null)
 GIT_DIRTY  := $(if $(shell git status --porcelain 2>/dev/null),1,0)
 
-# A source tree copied without its .git folder still builds
+# The build still works when the source tree was copied without its .git folder
 ifeq ($(GIT_HASH),)
 GIT_HASH   := unknown
 GIT_BRANCH := unknown
 GIT_DATE   := unknown
 endif
 
-# Only a clean tree sitting exactly on the tag v<VERSION> may call itself that version
+# The plain version number is only used when the tree is clean and HEAD is exactly on the tag v<VERSION>
 ifeq ($(GIT_TAG)/$(GIT_DIRTY),v$(VERSION)/0)
 IS_RELEASE     := 1
 VERSION_STRING := $(VERSION)
@@ -64,8 +66,8 @@ endif
 
 KERNEL_DIR := third_party/FreeRTOS-Kernel
 
-# Sets CPU_FLAGS, BOARD_DIR, BOARD_DEFINES, BOARD_SOURCES, VENDOR_SOURCES, VENDOR_INCLUDES, KERNEL_PORT_DIR
-# and LINKER_SCRIPT
+# The board file sets these variables: CPU_FLAGS, BOARD_DIR, BOARD_DEFINES, BOARD_SOURCES, VENDOR_SOURCES,
+# VENDOR_INCLUDES, KERNEL_PORT_DIR and LINKER_SCRIPT
 include firmware/bsp/$(BOARD)/board.mk
 
 APP_SOURCES := \
@@ -100,11 +102,11 @@ OBJECTS := $(patsubst %,$(OBJ_DIR)/%.o,$(basename $(SOURCES)))
 
 # ---- Flags ----
 
-# Optimised, with full debug information in the .elf
+# The code is optimised and the .elf file contains the full debug information
 CFLAGS := $(CPU_FLAGS) -std=gnu11 -O2 -g3 -ffunction-sections -fdata-sections -fno-common \
           -DTORUS_BOARD_NAME='"$(BOARD)"'
 
-# Project code is built with these; vendor code is not
+# These warnings apply to the project code. The vendor code is built without them
 WARNINGS := -Wall -Wextra -Wno-unused-parameter -Werror -Wundef -Wshadow -Wconversion -Wcast-qual \
             -Wswitch-default -Wformat=2 -Wdouble-promotion -Wstrict-prototypes -Wmissing-prototypes
 
@@ -113,8 +115,9 @@ LDFLAGS := $(CPU_FLAGS) -T$(LINKER_SCRIPT) --specs=nano.specs -Wl,--gc-sections 
 
 DEFINES :=
 
-# Each layer is compiled with its own include paths, so it can only include the headers it is allowed to
-# depend on. Application and service code has no path to the vendor drivers
+# Each layer is compiled with its own include paths. This means that a layer can only include the headers
+# that it is allowed to depend on. The application code and the service code have no include path to the
+# vendor drivers
 
 CONFIG_INCLUDES  := -Ifirmware/config
 UTIL_INCLUDES    := -Ifirmware/util
@@ -149,7 +152,7 @@ FORMAT_FILES := $(wildcard firmware/*/*.[ch] firmware/*/*/*.[ch])
 
 all build: $(IMAGE).elf
 
-# A change of flags or source lists rebuilds everything
+# Everything is rebuilt when the flags or the source lists change
 $(OBJECTS): Makefile firmware/bsp/$(BOARD)/board.mk
 
 $(OBJ_DIR)/%.o: %.c
@@ -166,7 +169,8 @@ $(ELF): $(OBJECTS) $(LINKER_SCRIPT)
 	@echo "LD  $@"
 	$(Q)$(CC) $(LDFLAGS) $(OBJECTS) -o $@
 
-# The image under its versioned name, with .bin, .hex and .map next to it. Images of earlier versions go
+# This rule copies the image to build/ under its versioned name and creates the .bin, .hex and .map files next
+# to it. The image files of earlier versions are deleted first so that build/ only holds the current version
 $(IMAGE).elf: $(ELF)
 	@mkdir -p $(BUILD_DIR)
 	@rm -f $(BUILD_DIR)/$(PROJECT)-$(BOARD)-* $(BUILD_DIR)/SHA256SUMS
@@ -176,8 +180,9 @@ $(IMAGE).elf: $(ELF)
 	@$(OBJCOPY) -O ihex $(ELF) $(IMAGE).hex
 	@echo "Torus $(VERSION_STRING) -> $(IMAGE).elf"
 
-# The version reaches the code as defines on version.c alone. The stamp file is rewritten only when the version
-# text changes, so version.c is recompiled exactly when it has to be
+# The version is passed to the code as defines that are only given to version.c. The stamp file is only
+# rewritten when the version text changes. This means that version.c is only recompiled when the version has
+# changed
 VERSION_OBJECT := $(OBJ_DIR)/firmware/services/version/version.o
 VERSION_STAMP  := $(OBJ_DIR)/version.txt
 VERSION_TEXT   := $(VERSION_STRING) $(GIT_BRANCH) $(GIT_DATE)
@@ -222,10 +227,10 @@ release:
 
 release-ready:
 ifeq ($(GIT_DIRTY),1)
-	@echo "The tree has uncommitted changes; commit them before a release"
+	@echo "The tree has uncommitted changes. Commit them before making a release."
 	@exit 1
 else ifneq ($(IS_RELEASE),1)
-	@echo "HEAD is not tagged v$(VERSION); tag it first: git tag -a v$(VERSION) -m \"<what this version adds>\""
+	@echo "HEAD is not tagged v$(VERSION). Tag it first with: git tag -a v$(VERSION) -m \"<what this version adds>\""
 	@exit 1
 endif
 
@@ -237,14 +242,14 @@ help:
 	@echo "Usage: build <command>"
 	@echo
 	@echo "  build     Build the firmware"
-	@echo "  flash     Build, then program the board"
+	@echo "  flash     Build the firmware and then program the board"
 	@echo "  clean     Remove the build folder"
 	@echo "  format    Format the sources with clang-format"
-	@echo "  check     Check formatting, then build with warnings as errors"
-	@echo "  release   Run check, then checksum the image of a tagged commit"
+	@echo "  check     Check the formatting and then build with warnings as errors"
+	@echo "  release   Run check and then checksum the image of a tagged commit"
 	@echo "  help      Show this text"
 	@echo
-	@echo "Images are written to build/."
+	@echo "The images are written to build/."
 
 FORCE:
 

@@ -2,39 +2,40 @@
 
 ## Tools
 
-All of these must be on `PATH`.
+All of these tools must be on the `PATH`.
 
 | Tool | Version used | Needed for |
 |---|---|---|
-| Arm GNU Toolchain (`arm-none-eabi-gcc`) | 14.2 | Building |
-| GNU Make | 4.x | Building |
-| Git | any recent | Submodules and the version string |
-| STM32CubeProgrammer (`STM32_Programmer_CLI`) | any recent | `flash` |
-| clang-format | 23 | `format` and `check` |
+| Arm GNU Toolchain (`arm-none-eabi-gcc`) | 14.2 | Building the firmware |
+| GNU Make | 4.x | Building the firmware |
+| Git | Any recent version | The submodules and the version string |
+| STM32CubeProgrammer (`STM32_Programmer_CLI`) | Any recent version | The `flash` command |
+| clang-format | 23 | The `format` and `check` commands |
 
-Windows, with [scoop](https://scoop.sh):
+On Windows the tools can be installed with [scoop](https://scoop.sh):
 
 ```
 scoop install git make
 scoop install extras/gcc-arm-none-eabi
 ```
 
-`build.bat` uses the Unix tools that ship with Git for Windows, so Git must be a normal Git for Windows install.
+`build.bat` uses the Unix tools that are included with Git for Windows. Because of this Git must be installed as a
+normal Git for Windows installation.
 
-Fedora:
+On Fedora:
 
 ```sh
 sudo dnf install git make clang-tools-extra arm-none-eabi-gcc-cs arm-none-eabi-newlib
 ```
 
-Debian or Ubuntu:
+On Debian or Ubuntu:
 
 ```sh
 sudo apt install git make clang-format gcc-arm-none-eabi libnewlib-arm-none-eabi
 ```
 
-STM32CubeProgrammer comes from st.com; add its `bin` folder to `PATH`. On Windows, clang-format comes with LLVM or
-as the Python package `clang-format`.
+STM32CubeProgrammer can be downloaded from st.com. Its `bin` folder must be added to the `PATH`. On Windows
+clang-format is included with LLVM and it is also available as the Python package `clang-format`.
 
 ## Build
 
@@ -44,15 +45,16 @@ cd Torus
 ./build.sh build            # Windows: build.bat build
 ```
 
-The images are written to the `build` folder, with the object files below it. `./build.sh help` lists the other commands.
+The images are written to the `build` folder and the object files are placed below it. Run `./build.sh help` to
+list the other commands.
 
 ## Flash
 
-Connect the board's ST-LINK USB port and run `./build.sh flash`. It programs the image over SWD, verifies it and
-resets the board. The green LED then blinks once a second.
+Connect the ST-LINK USB port of the board and run `./build.sh flash`. This command programs the image over SWD,
+verifies it and then resets the board. After the reset the green LED blinks once every second.
 
 ## Console
 
-The ST-LINK also provides a serial port: **115200 baud, 8 data bits, no parity, 1 stop bit**. On Windows it is a
-COM port named "STLink Virtual COM Port"; on Linux it is usually `/dev/ttyACM0`. Press reset to see the boot
-banner, and type `help` for the commands.
+The ST-LINK also provides a serial port. The settings are **115200 baud, 8 data bits, no parity and 1 stop bit**.
+On Windows the port is a COM port that is named "STLink Virtual COM Port". On Linux the port is usually
+`/dev/ttyACM0`. Press the reset button to see the boot banner and type `help` to list the commands.

@@ -2,45 +2,49 @@
 
 ## Version number
 
-The version is `MAJOR.MINOR.PATCH`, kept in the `VERSION` file.
+The version has the form `MAJOR.MINOR.PATCH` and it is kept in the `VERSION` file.
 
-- **Minor** goes up with every feature, in the same change that adds it.
-- **Patch** goes up for a fix that adds nothing.
+- **Minor** is increased with every feature. It is increased in the same change that adds the feature.
+- **Patch** is increased for a fix that does not add a feature.
 - **Major** stays at 0 until the firmware is declared stable.
 
 ## Version string
 
-The build combines `VERSION` with the git state. The firmware prints the result in its boot banner and in the
-`version` command, and the image files are named after it.
+The build combines the `VERSION` file with the state of the git repository. The firmware prints the resulting
+version string in its boot banner and in the `version` command. The image files are also named after it.
 
 | Built from | Version string | Image name |
 |---|---|---|
 | A clean tree on the tag `v0.4.0` | `0.4.0` | `torus-<board>-v0.4.0` |
 | Any other commit | `0.4.0+g1a2b3c4` | `torus-<board>-v0.4.0-g1a2b3c4` |
-| Uncommitted changes | `0.4.0+g1a2b3c4.dirty` | `torus-<board>-v0.4.0-g1a2b3c4-dirty` |
+| A tree with uncommitted changes | `0.4.0+g1a2b3c4.dirty` | `torus-<board>-v0.4.0-g1a2b3c4-dirty` |
 
-Only a clean tree on its tag carries the plain number, so an image
-that says `0.4.0` is that release and nothing else.
+The plain version number is only used for a clean tree that is on its tag. This means that an image that reports
+`0.4.0` is exactly that release.
 
 ## Checks
 
-`build check` verifies the formatting and builds with warnings as errors. Run it before sharing
-a commit. There is no hosted CI.
+`build check` verifies the formatting and then builds the firmware with warnings treated as errors. Run it before
+a commit is shared. There is no hosted CI for this project.
 
 ## Releases
+
+A release is made by tagging the commit and then running the `release` command:
 
 ```sh
 git tag -a v0.4.0 -m "Console command history and completion"
 ./build.sh release
 ```
 
-`release` refuses a dirty tree or a commit that is not tagged `v<VERSION>`, runs `check`, and writes `SHA256SUMS`
-next to the images in `build/`. The tag messages take the place of a changelog: `git tag -n` lists them.
+The `release` command stops if the tree has uncommitted changes or if the commit is not tagged `v<VERSION>`.
+Otherwise it runs `check` and writes a `SHA256SUMS` file next to the images in `build/`. The tag messages are used
+in place of a changelog and `git tag -n` lists them.
 
 ## Vendor code
 
-Vendor code lives in git submodules under `third_party/`, each pinned to a release tag, so it only changes when
-the pin is moved on purpose. To move one:
+The vendor code is kept in git submodules under `third_party/`. Each submodule is pinned to a release tag. This
+means that the vendor code only changes when the pin is moved on purpose. A submodule is moved to a newer release
+with the following commands:
 
 ```sh
 cd third_party/<name>

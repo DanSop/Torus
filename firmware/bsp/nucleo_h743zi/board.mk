@@ -1,4 +1,5 @@
-# NUCLEO-H743ZI / NUCLEO-H743ZI2: STM32H743ZIT6, Cortex-M7 with double-precision FPU
+# Board file for the NUCLEO-H743ZI and the NUCLEO-H743ZI2. The microcontroller is an STM32H743ZIT6 with a
+# Cortex-M7 core and a double-precision FPU
 
 BOARD_DIR  := firmware/bsp/nucleo_h743zi
 HAL_DIR    := third_party/stm32h7xx_hal_driver
@@ -10,8 +11,9 @@ KERNEL_PORT_DIR := $(KERNEL_DIR)/portable/GCC/ARM_CM7/r0p1
 
 LINKER_SCRIPT := $(BOARD_DIR)/stm32h743zi_flash.ld
 
-# USE_PWR_LDO_SUPPLY: the vendor startup code selects the regulator from this before any clock is touched
-# USER_VECT_TAB_ADDRESS: makes SystemInit write the vector table address instead of relying on the reset value
+# USE_PWR_LDO_SUPPLY tells the vendor startup code which regulator to select before any clock is changed.
+# USER_VECT_TAB_ADDRESS makes SystemInit write the vector table address so that it does not rely on the reset
+# value
 BOARD_DEFINES := \
     -DSTM32H743xx \
     -DUSE_HAL_DRIVER \
