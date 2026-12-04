@@ -11,7 +11,7 @@ beneath it (for the most part, there may be exceptions).
 |---|---|---|
 | Application | `firmware/app` | Implements the behaviour of the product: the tasks, the startup sequence and the console commands. |
 | Services | `firmware/services` | Provides reusable, hardware-independent components such as the command line interface and logging. |
-| OS abstraction | `firmware/osal` | Provides tasks, timing, mutexes and semaphores through a single interface, `os.h`. |
+| OS abstraction | `firmware/osal` | Provides tasks, task notifications, timing, mutexes, semaphores, queues, software timers and event flags through a single interface, `os.h`. |
 | Board support | `firmware/bsp` | Provides the hardware drivers behind board-independent interfaces. Each supported board has its own folder. |
 | Utilities | `firmware/util` | Contains small helper modules that have no dependencies. |
 | Configuration | `firmware/config` | Contains the feature switches, the task sizing and the kernel configuration. |

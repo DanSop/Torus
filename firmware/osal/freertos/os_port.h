@@ -9,8 +9,11 @@
 
 // FreeRTOS kernel
 #include "FreeRTOS.h"
+#include "event_groups.h"
+#include "queue.h"
 #include "semphr.h"
 #include "task.h"
+#include "timers.h"
 
 #define OS_PRIORITY_MAX (configMAX_PRIORITIES - 1U)
 
@@ -37,5 +40,28 @@ typedef struct os_sem
     StaticSemaphore_t control;
     SemaphoreHandle_t handle;
 } os_sem_t;
+
+/// @brief Holds the storage of one queue. The items are stored in a buffer that the caller provides
+typedef struct os_queue
+{
+    StaticQueue_t control;
+    QueueHandle_t handle;
+} os_queue_t;
+
+/// @brief Holds the storage of one software timer
+typedef struct os_timer
+{
+    StaticTimer_t control;
+    TimerHandle_t handle;
+    void (*callback)(void *argument);
+    void *argument;
+} os_timer_t;
+
+/// @brief Holds the storage of one group of event flags
+typedef struct os_event
+{
+    StaticEventGroup_t control;
+    EventGroupHandle_t handle;
+} os_event_t;
 
 #endif // OS_PORT_H_

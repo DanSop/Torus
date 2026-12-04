@@ -67,3 +67,10 @@ bool task_table_start(task_id_t id)
 
     return os_task_create(&g_tasks[id], NULL);
 }
+
+os_task_t *task_table_task(task_id_t id)
+{
+    if (id >= TASK_COUNT) return NULL;
+
+    return g_tasks[id].task;
+}

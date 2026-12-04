@@ -6,8 +6,11 @@
 
 // FreeRTOS kernel
 #include "FreeRTOS.h"
+#include "event_groups.h"
+#include "queue.h"
 #include "semphr.h"
 #include "task.h"
+#include "timers.h"
 
 // Standard library
 #include <stdbool.h>
@@ -62,6 +65,14 @@ static TickType_t timeout_ticks(uint32_t timeoutMs)
     if (timeoutMs == OS_WAIT_FOREVER) return portMAX_DELAY;
 
     return pdMS_TO_TICKS(timeoutMs);
+}
+
+// The kernel calls this function for every expired timer. It passes the call on to the callback of that timer
+static void timer_expired(TimerHandle_t handle)
+{
+    const os_timer_t *timer = pvTimerGetTimerID(handle);
+
+    timer->callback(timer->argument);
 }
 
 // ---- Public functions ----
@@ -156,6 +167,31 @@ const char *os_task_state_name(os_task_state_t state)
     }
 }
 
+void os_task_notify(os_task_t *task, uint32_t bits)
+{
+    xTaskNotify(task->handle, bits, eSetBits);
+}
+
+void os_task_notify_from_isr(os_task_t *task, uint32_t bits)
+{
+    BaseType_t isHigherPriorityTaskWoken = pdFALSE;
+
+    xTaskNotifyFromISR(task->handle, bits, eSetBits, &isHigherPriorityTaskWoken);
+    portYIELD_FROM_ISR(isHigherPriorityTaskWoken);
+}
+
+bool os_task_notify_wait(uint32_t *bits, uint32_t timeoutMs)
+{
+    uint32_t pending      = 0U;
+    BaseType_t isNotified = xTaskNotifyWait(0U, UINT32_MAX, &pending, timeout_ticks(timeoutMs));
+
+    if (isNotified != pdTRUE) return false;
+
+    *bits = pending;
+
+    return true;
+}
+
 void os_delay_ms(uint32_t delayMs)
 {
     vTaskDelay(pdMS_TO_TICKS(delayMs));
@@ -193,6 +229,13 @@ bool os_sem_create(os_sem_t *sem)
     return sem->handle != NULL;
 }
 
+bool os_sem_create_counting(os_sem_t *sem, uint32_t maxCount, uint32_t initialCount)
+{
+    sem->handle = xSemaphoreCreateCountingStatic((UBaseType_t)maxCount, (UBaseType_t)initialCount, &sem->control);
+
+    return sem->handle != NULL;
+}
+
 bool os_sem_take(os_sem_t *sem, uint32_t timeoutMs)
 {
     return xSemaphoreTake(sem->handle, timeout_ticks(timeoutMs)) == pdTRUE;
@@ -209,4 +252,108 @@ void os_sem_give_from_isr(os_sem_t *sem)
 
     xSemaphoreGiveFromISR(sem->handle, &isHigherPriorityTaskWoken);
     portYIELD_FROM_ISR(isHigherPriorityTaskWoken);
+}
+
+bool os_queue_create(os_queue_t *queue, void *buffer, size_t itemSize, size_t itemCount)
+{
+    queue->handle = xQueueCreateStatic((UBaseType_t)itemCount, (UBaseType_t)itemSize, buffer, &queue->control);
+
+    return queue->handle != NULL;
+}
+
+bool os_queue_send(os_queue_t *queue, const void *item, uint32_t timeoutMs)
+{
+    BaseType_t isSent = xQueueSend(queue->handle, item, timeout_ticks(timeoutMs));
+
+    return isSent == pdTRUE;
+}
+
+bool os_queue_send_from_isr(os_queue_t *queue, const void *item)
+{
+    BaseType_t isHigherPriorityTaskWoken = pdFALSE;
+    BaseType_t isSent                    = xQueueSendFromISR(queue->handle, item, &isHigherPriorityTaskWoken);
+
+    portYIELD_FROM_ISR(isHigherPriorityTaskWoken);
+
+    return isSent == pdTRUE;
+}
+
+bool os_queue_receive(os_queue_t *queue, void *item, uint32_t timeoutMs)
+{
+    BaseType_t isReceived = xQueueReceive(queue->handle, item, timeout_ticks(timeoutMs));
+
+    return isReceived == pdTRUE;
+}
+
+bool os_timer_create(const os_timer_def_t *def)
+{
+    BaseType_t autoReload = def->isPeriodic ? pdTRUE : pdFALSE;
+    os_timer_t *timer     = def->timer;
+
+    timer->callback = def->callback;
+    timer->argument = def->argument;
+    timer->handle =
+        xTimerCreateStatic(def->name, pdMS_TO_TICKS(def->periodMs), autoReload, timer, timer_expired, &timer->control);
+
+    return timer->handle != NULL;
+}
+
+bool os_timer_start(os_timer_t *timer)
+{
+    BaseType_t isQueued = xTimerStart(timer->handle, 0U);
+
+    return isQueued == pdPASS;
+}
+
+bool os_timer_stop(os_timer_t *timer)
+{
+    BaseType_t isQueued = xTimerStop(timer->handle, 0U);
+
+    return isQueued == pdPASS;
+}
+
+bool os_event_create(os_event_t *event)
+{
+    event->handle = xEventGroupCreateStatic(&event->control);
+
+    return event->handle != NULL;
+}
+
+void os_event_set(os_event_t *event, uint32_t flags)
+{
+    xEventGroupSetBits(event->handle, (EventBits_t)flags);
+}
+
+bool os_event_set_from_isr(os_event_t *event, uint32_t flags)
+{
+    BaseType_t isHigherPriorityTaskWoken = pdFALSE;
+    BaseType_t isQueued = xEventGroupSetBitsFromISR(event->handle, (EventBits_t)flags, &isHigherPriorityTaskWoken);
+
+    portYIELD_FROM_ISR(isHigherPriorityTaskWoken);
+
+    return isQueued == pdPASS;
+}
+
+void os_event_clear(os_event_t *event, uint32_t flags)
+{
+    xEventGroupClearBits(event->handle, (EventBits_t)flags);
+}
+
+bool os_event_wait(os_event_t *event, uint32_t flags, bool isAllRequired, uint32_t timeoutMs, uint32_t *received)
+{
+    BaseType_t waitForAll = isAllRequired ? pdTRUE : pdFALSE;
+    EventBits_t setFlags =
+        xEventGroupWaitBits(event->handle, (EventBits_t)flags, pdTRUE, waitForAll, timeout_ticks(timeoutMs));
+    uint32_t matched = (uint32_t)setFlags & flags;
+    bool isMet       = (matched != 0U);
+
+    // When all flags are required, a timeout can still leave some of them set
+    if (isAllRequired)
+    {
+        isMet = (matched == flags);
+    }
+
+    *received = matched;
+
+    return isMet;
 }

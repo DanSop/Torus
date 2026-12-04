@@ -7,6 +7,9 @@
 #ifndef TASK_TABLE_H_
 #define TASK_TABLE_H_
 
+// OS layer
+#include "os.h"
+
 // Standard library
 #include <stdbool.h>
 
@@ -23,5 +26,9 @@ typedef enum task_id
 /// @return false if the kernel rejected the task
 /// @warning Call this function only once for each task
 bool task_table_start(task_id_t id);
+
+/// @brief Returns the OS object of a task, for example as the target of a task notification
+/// @return NULL if the identifier is not valid
+os_task_t *task_table_task(task_id_t id);
 
 #endif // TASK_TABLE_H_

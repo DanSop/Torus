@@ -31,10 +31,15 @@ _Noreturn void os_assert_failed(void);
 #define configUSE_TASK_NOTIFICATIONS  1
 #define configUSE_MUTEXES             1
 #define configUSE_RECURSIVE_MUTEXES   1
-#define configUSE_COUNTING_SEMAPHORES 0
+#define configUSE_COUNTING_SEMAPHORES 1
 #define configQUEUE_REGISTRY_SIZE     0
-#define configUSE_TIMERS              0
+#define configUSE_TIMERS              1
+#define configUSE_EVENT_GROUPS        1
 #define configUSE_STREAM_BUFFERS      0
+
+#define configTIMER_TASK_PRIORITY    (configMAX_PRIORITIES - 1) ///< The timer task outranks every application task
+#define configTIMER_TASK_STACK_DEPTH 512                        ///< The stack size of the timer task in words
+#define configTIMER_QUEUE_LENGTH     8 ///< The number of timer requests that can wait for the timer task
 
 #define configSUPPORT_STATIC_ALLOCATION     1
 #define configSUPPORT_DYNAMIC_ALLOCATION    0
@@ -73,5 +78,6 @@ _Noreturn void os_assert_failed(void);
 #define INCLUDE_xTaskGetCurrentTaskHandle   1
 #define INCLUDE_uxTaskGetStackHighWaterMark 1
 #define INCLUDE_eTaskGetState               1
+#define INCLUDE_xTimerPendFunctionCall      1 ///< This is needed to set event flags from an interrupt handler
 
 #endif // FREERTOSCONFIG_H_

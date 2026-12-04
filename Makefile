@@ -97,6 +97,8 @@ KERNEL_SOURCES := \
     $(KERNEL_DIR)/tasks.c \
     $(KERNEL_DIR)/queue.c \
     $(KERNEL_DIR)/list.c \
+    $(KERNEL_DIR)/timers.c \
+    $(KERNEL_DIR)/event_groups.c \
     $(KERNEL_PORT_DIR)/port.c
 
 SOURCES := $(APP_SOURCES) $(SERVICE_SOURCES) $(OSAL_SOURCES) $(UTIL_SOURCES) $(BOARD_SOURCES) \
