@@ -1,63 +1,69 @@
 # Architecture
 
+This document describes the structure of the firmware and how to extend it.
+
 ## Layers
 
-| Folder | Contents |
-|---|---|
-| `firmware/app` | The application code. It contains the tasks, the boot sequence and the console commands. |
-| `firmware/services` | Reusable building blocks that do not contain any hardware-specific code. |
-| `firmware/osal` | The operating system layer. It provides tasks, time, mutexes and semaphores through `os.h`. |
-| `firmware/bsp` | The drivers. They are used through board-independent headers and each board has its own folder. |
-| `firmware/util` | Small helper modules that do not depend on anything else. |
-| `firmware/config` | The feature switches, the task sizes and the kernel configuration. |
+The firmware is divided into layers. Each layer has a defined responsibility and depends only on the layers
+beneath it.
 
-The dependencies only point in one direction. The application uses the services, the OS layer and the board
-interface. The services use the OS layer. Vendor driver headers are only included inside a board folder and the
-kernel is only called from inside the OS layer.
+| Layer | Folder | Responsibility |
+|---|---|---|
+| Application | `firmware/app` | Implements the behaviour of the product: the tasks, the startup sequence and the console commands. |
+| Services | `firmware/services` | Provides reusable, hardware-independent components such as the command line interface and logging. |
+| OS abstraction | `firmware/osal` | Provides tasks, timing, mutexes and semaphores through a single interface, `os.h`. |
+| Board support | `firmware/bsp` | Provides the hardware drivers behind board-independent interfaces. Each supported board has its own folder. |
+| Utilities | `firmware/util` | Contains small helper modules that have no dependencies. |
+| Configuration | `firmware/config` | Contains the feature switches, the task sizing and the kernel configuration. |
 
-The Makefile compiles each layer with its own include paths. Because of this the application code and the service
-code cannot include a vendor header.
+The application depends on the services, the OS abstraction and the board support interfaces. The services depend
+only on the OS abstraction. Vendor driver headers are included only within a board folder, and the kernel is
+called only from within the OS abstraction.
 
-The drivers use the vendor HAL by default. They use the lighter LL functions in places where an interrupt handler
-has to stay short. A peripheral is always driven by either the HAL or the LL functions and never by both.
+The build enforces this separation. Each layer is compiled with its own set of include paths, so application and
+service code cannot include a vendor header.
 
-## Boot
+Drivers use the vendor HAL by default. Where an interrupt handler must be kept short, a driver uses the vendor LL
+functions instead. A given peripheral is controlled through either the HAL or the LL functions, but not both.
 
-`main` brings up the clocks, creates the startup task and starts the scheduler. The startup task runs at the
-highest priority and brings the system up in three stages: drivers, console and application. When the last stage
-is complete the startup task ends itself. If a stage fails then the firmware stops with a fault that names the
-stage.
+## Startup
+
+`main` configures the system clocks, creates the startup task and starts the scheduler. The startup task runs at
+the highest priority and initialises the system in three stages: drivers, console and application. After the
+final stage completes, the startup task deletes itself. If a stage fails, the firmware stops and reports a fault
+that identifies the stage.
 
 ## Tasks
 
-Every task is one row in `app/task_table.c`. The priority and the stack size of each task are set in
-`config/task_config.h`. All of the task memory is static. The `tasks` console command shows how much of each stack
-has never been used.
+All tasks are defined in a single table in `app/task_table.c`. Task priorities and stack sizes are defined in
+`config/task_config.h`. Task memory is statically allocated. The `tasks` console command reports the minimum
+amount of free stack that each task has had since startup.
 
 ## Console
 
-The UART driver buffers both directions and it does not depend on the kernel. The console task passes the received
-bytes to the line editor. When a line is finished it is passed to the command table. Log lines from any task are
-written to the same terminal. If a log line arrives while a command is being typed then it is printed above the
-prompt.
+The UART driver buffers data in both directions and is independent of the kernel. The console task passes received
+bytes to the line editor, which passes each completed line to the command interpreter. Log output from all tasks
+is written to the same terminal. A log message that arrives while a command is being typed is printed above the
+prompt, and the partially typed command is then redrawn.
 
 ## Memory
 
-There is no heap. All kernel objects are static and the allocator of the C library always fails. The kernel checks
-the task stacks for overflow. The main stack is placed at the bottom of RAM. This means that an overflow of the
-main stack causes a fault and does not overwrite data.
+The firmware does not use a heap. All kernel objects are statically allocated, and the C library allocator is
+configured to fail every request. The kernel checks each task stack for overflow. The main stack is located at the
+lowest address of the RAM region, so a main stack overflow causes a fault rather than corrupting data.
 
-## Faults
+## Fault handling
 
-CPU faults, failed kernel assertions, stack overflows and failed startup stages all end in `system_fault()`. This
-function turns the fault LED on and prints the reason on the console. After that it halts so that a debugger can be
-attached. It resets instead when `FAULT_RESET_ENABLE` is set in `config/config.h`.
+All unrecoverable errors are routed to `system_fault()`. These include processor faults, failed kernel assertions,
+task stack overflows and failures during startup. The function turns on the fault LED and writes the reason to the
+console. By default it then halts so that the state can be examined with a debugger. If `FAULT_RESET_ENABLE` is
+set in `config/config.h`, it resets the system instead.
 
-## Adding things
+## Extending the firmware
 
-- **Console command:** Add a handler and a table row in `app/commands.c`.
-- **Task:** Add an id in `app/task_table.h`, add its sizes in `config/task_config.h` and add a row in
-  `app/task_table.c`. Then start the task from the correct stage in `app/startup.c`.
-- **Driver:** Add a header in `bsp/include` and add the implementation in the board folder. Then add the source
-  file to `board.mk`.
-- **Board:** Copy an existing board folder and build with `BOARD=<folder>`.
+| To add | Required changes |
+|---|---|
+| A console command | Add a handler function and a table entry in `app/commands.c`. |
+| A task | Add an identifier in `app/task_table.h`, a priority and a stack size in `config/task_config.h`, and a table entry in `app/task_table.c`. Start the task from the appropriate stage in `app/startup.c`. |
+| A driver | Add the interface header to `bsp/include` and the implementation to the board folder. Add the source file to `board.mk`. |
+| A board | Copy an existing board folder, adapt it to the new hardware and build with `BOARD=<folder>`. |
