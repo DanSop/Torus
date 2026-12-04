@@ -11,7 +11,7 @@ The firmware version follows the `MAJOR.MINOR.PATCH` format and is stored in the
 |---|---|
 | Major | An incompatible change is made after the firmware has been declared stable. Until then it remains 0. |
 | Minor | A feature is added. The increment is part of the change that adds the feature. |
-| Patch | A defect is corrected without adding a feature. |
+| Patch | A defect or patch is corrected without adding a feature. |
 
 ## Version string
 
@@ -35,11 +35,11 @@ before sharing a commit. The project does not use a hosted CI service.
 
 ## Releases
 
-To create a release, tag the commit and run the `release` command:
+To create a release build, you must tag the commit and run the `release` command:
 
 ```sh
 git tag -a v0.4.0 -m "Console command history and completion"
-./build.sh release        # Windows: build.bat release
+./build.sh release # Windows: build.bat release
 ```
 
 The `release` command fails if the working tree has uncommitted changes or if the current commit is not tagged
@@ -48,15 +48,15 @@ The tag annotations serve as the changelog and can be listed with `git tag -n`.
 
 ## Vendor code
 
-Vendor code is included as git submodules in the `third_party` folder. Each submodule is pinned to a release tag,
+Vendor code is included as git submodules in the `firmware/third_party` folder. Each submodule is pinned to a release tag,
 so vendor code changes only when a pin is deliberately updated. To update a submodule to a newer release:
 
 ```sh
-cd third_party/<name>
+cd firmware/third_party/<name>
 git fetch --tags
 git checkout <new tag>
-cd ../..
-./build.sh check          # Windows: build.bat check
-git add third_party/<name>
+cd ../../..
+./build.sh check # Windows: build.bat check
+git add firmware/third_party/<name>
 git commit -m "Update <name> to <new tag>"
 ```

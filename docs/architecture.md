@@ -5,12 +5,12 @@ This document describes the generic structure of the firmware for reference.
 ## Layers
 
 The firmware is divided into different layers. Each layer has a defined responsibility and depends only on the layers
-beneath it (for the most part, there may be exceptions).
+beneath it (for the most part, there may be exceptions where we see fit).
 
 | Layer | Folder | Responsibility |
 |---|---|---|
-| Application | `firmware/app` | Implements the behaviour of the product: the tasks, the startup sequence and the console commands. |
-| Services | `firmware/services` | Provides reusable, hardware-independent components such as the command line interface and logging. |
+| Application | `firmware/app` | Implements the applications of the product that have OS and hardware-dependent components. |
+| Services | `firmware/services` | Implements reusable hardware-independent components. |
 | OS abstraction | `firmware/osal` | Provides tasks, task notifications, timing, mutexes, semaphores, queues, software timers and event flags through a single interface, `os.h`. |
 | Board support | `firmware/bsp` | Provides the hardware drivers behind board-independent interfaces. Each supported board has its own folder. |
 | Utilities | `firmware/util` | Contains small helper modules that have no dependencies. |
@@ -25,28 +25,41 @@ service code cannot include a vendor header.
 
 ## Tasks
 
-Each task is defined in the task table in `firmware/app/task_table.c`. The priority and the stack size of each task
-are set in `firmware/config/task_config.h`. The kernel is configured in `firmware/config/FreeRTOSConfig.h`.
-
-| Task | Purpose |
-|---|---|
-| Startup | Initialises the drivers, the console and the application tasks in order and then deletes itself. |
-| Console | Reads the UART and runs the command line. It also writes the log output of all tasks to the terminal. |
-| Heartbeat | Toggles the heartbeat LED to show that the scheduler is running. |
+All tasks are statically allocated and defined in one task table in `firmware/app/task_table.c`. The priority and
+the stack size of every task are set together in `firmware/config/task_config.h`, so the whole system is sized in
+one place. The kernel is configured in `firmware/config/FreeRTOSConfig.h`.
 
 ## Memory
 
-The memory layout of a board is defined in its linker script. Each build also writes a map file next to the image
-in the `build` folder, which lists the address and the size of every symbol.
+The memory layout is defined in the linker script of each board. Each build also writes a map file next to the
+image in the `build` folder, which lists the address and the size of every symbol. The tables below show the layout
+for the NUCLEO-H743ZI.
 
-| Region | Contents |
+| Region | Start | End | Size |
+|---|---|---|---|
+| Flash | `0x08000000` | `0x081FFFFF` | 2 MB |
+| DTCM | `0x20000000` | `0x2001FFFF` | 128 KB |
+| AXI SRAM | `0x24000000` | `0x2407FFFF` | 512 KB |
+| SRAM1 to SRAM3 | `0x30000000` | `0x30047FFF` | 288 KB |
+| SRAM4 | `0x38000000` | `0x3800FFFF` | 64 KB |
+
+The firmware image is placed in flash in the following order:
+
+| Address | Section |
 |---|---|
-| Flash | The vector table, the code, the constant data and the initial values of the initialised data. |
-| RAM | The main stack, the initialised data and the zero-initialised data, which includes the task stacks. |
+| `0x08000000` | `.isr_vector` |
+| Follows | `.text` |
+| Follows | `.rodata` |
+| Follows | `.data` load image |
 
-The firmware does not use a heap. All kernel objects and all task stacks are statically allocated. The main stack
-is used by `main` and by the interrupt handlers. It is located at the lowest address of the RAM region so that an
-overflow causes a fault and does not corrupt data.
+The AXI SRAM is filled in the following order:
+
+| Address | Section |
+|---|---|
+| `0x24000000` to `0x24000FFF` | `.stack` |
+| `0x24001000` | `.data` |
+| Follows | `.bss` |
+
 
 ## Boards
 

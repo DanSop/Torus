@@ -3,7 +3,7 @@
 Torus is a base for embedded firmware projects for various research and test applications. It provides a layered FreeRTOS application with a serial
 console and it is built with GNU Make and the Arm GNU Toolchain.
 
-The code that depends on a board is kept in one folder therefore the same base can be used for other hardware if desired. The
+The firmware that depends on a board is kept in one folder therefore the same base can be used for other hardware if desired. The
 board it supports are shown in the bsp section.
 
 ## Getting started
@@ -13,8 +13,8 @@ Install the tools listed in [docs/setup.md](docs/setup.md), then:
 ```sh
 git clone --recurse-submodules <repository url>
 cd Torus
-./build.sh build          # Windows: build.bat build
-./build.sh flash
+./build.sh build # Windows: build.bat build
+./build.sh flash # Windows: build.bat flash
 ```
 
 `build.bat` on Windows and `build.sh` on Linux take the same commands:
@@ -26,7 +26,7 @@ cd Torus
 | `clean` | Remove the `build` folder |
 | `format` | Format the files using clang |
 | `check` | Check formatting and then build with warnings as errors |
-| `release` | Run `check` and then checksum the image of a tagged commit |
+| `release` | Build the image of a tagged version and write its checksums |
 
 Images are written to the `build` folder.
 
@@ -35,11 +35,10 @@ Images are written to the `build` folder.
 | Folder | Holds |
 |---|---|
 | `firmware/` | The firmware source |
-| `third_party/` | Vendor code, as git submodules |
 | `docs/` | Documentation |
 
 ## Documentation
 
-- [Architecture](docs/architecture.md): how the firmware is structured and how to extend it
+- [Architecture](docs/architecture.md): how the firmware is generally structured, this mostly applies to the firmware
 - [Setup](docs/setup.md): installing the tools, building, flashing and opening the console
 - [Version control](docs/version-control.md): version numbers, image names, tags and vendor code

@@ -44,7 +44,7 @@ sudo apt install git make clang-format gcc-arm-none-eabi libnewlib-arm-none-eabi
 
 ### STM32CubeProgrammer
 
-STM32CubeProgrammer is available from st.com. After installation, add its `bin` folder to the `PATH`.
+STM32CubeProgrammer is available from st.com. After the installation add its `bin` folder to the `PATH`.
 
 ## Building
 
@@ -60,12 +60,9 @@ The build writes the images to the `build` folder and the object files to `build
 ## Programming the board
 
 Connect the ST-LINK USB port of the board to the computer and run `./build.sh flash` (`build.bat flash` on
-Windows). The command programs the image over SWD, verifies it and resets the board. The green LED then blinks
-once per second.
+Windows). The command programs the image over SWD, verifies it and resets the board.
 
 ## Console
 
 The ST-LINK provides a virtual serial port, which the firmware uses for its console. Configure the terminal for
-115200 baud, 8 data bits, no parity and 1 stop bit. On Windows the port appears as "STLink Virtual COM Port". On
-Linux it is typically `/dev/ttyACM0`. Press the reset button to display the startup banner, and enter `help` for a
-list of commands.
+115200 baud, 8N1. Enter `help` for a list of commands.
