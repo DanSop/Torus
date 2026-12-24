@@ -226,6 +226,18 @@ uint32_t Osal_TimeMs(void)
     return (uint32_t)timeMs;
 }
 
+uint32_t Osal_CriticalEnter(void)
+{
+    // NOTE: taskENTER_CRITICAL() would leave the interrupts masked when it is used before the scheduler runs. This
+    // variant restores the previous state and is also valid in a task
+    return (uint32_t)taskENTER_CRITICAL_FROM_ISR();
+}
+
+void Osal_CriticalExit(uint32_t state)
+{
+    taskEXIT_CRITICAL_FROM_ISR(state);
+}
+
 bool Osal_MutexCreate(Osal_Mutex_t *mutex)
 {
     mutex->handle = xSemaphoreCreateRecursiveMutexStatic(&mutex->control);

@@ -1,6 +1,6 @@
 /// @file
-/// @brief Provides the operating system interface of the firmware: tasks, task notifications, time, mutexes,
-/// semaphores, queues, software timers and event flags
+/// @brief Provides the operating system interface of the firmware: tasks, task notifications, time, critical
+/// sections, mutexes, semaphores, queues, software timers and event flags
 ///
 /// Application code and service code use this interface and never call the kernel directly. The kernel behind the
 /// interface is selected by the Osal_Port.h and Osal_FreeRtos.c files that are built. All objects are statically
@@ -124,6 +124,16 @@ void Osal_DelayMs(uint32_t delayMs);
 
 /// @brief Returns the number of milliseconds since the scheduler started. The value wraps after about 49 days
 uint32_t Osal_TimeMs(void);
+
+/// @brief Starts a critical section, in which no other task and no interrupt handler that uses this interface runs
+/// @return The interrupt state to pass to Osal_CriticalExit()
+/// @note Critical sections can be nested, and they can be used before the scheduler runs
+/// @warning Keep the section short and do not call any other function of this module in it, except Osal_TimeMs()
+uint32_t Osal_CriticalEnter(void);
+
+/// @brief Ends a critical section
+/// @param[in] state The value that the matching Osal_CriticalEnter() returned
+void Osal_CriticalExit(uint32_t state);
 
 /// @brief Creates a mutex. The task that holds it may lock it again
 /// @return false if the kernel rejected the mutex
