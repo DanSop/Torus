@@ -17,9 +17,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define MS_PER_SECOND     1000U
-#define KERNEL_TASK_COUNT 2U
-#define KERNEL_NAME       "FreeRTOS " tskKERNEL_VERSION_NUMBER
+#define MS_PER_SECOND 1000U
+#define KERNEL_NAME   "FreeRTOS " tskKERNEL_VERSION_NUMBER
 
 // ---- Private variables ----
 
@@ -150,11 +149,17 @@ bool Osal_TaskGetInfo(const Osal_Task_t *task, Osal_TaskInfo_t *info)
 
 size_t Osal_KernelTaskList(Osal_TaskInfo_t *list, size_t maxCount)
 {
-    const TaskHandle_t handles[KERNEL_TASK_COUNT] = {xTaskGetIdleTaskHandle(), xTimerGetTimerDaemonTaskHandle()};
-    TaskStatus_t status                           = {0};
-    size_t count                                  = 0U;
+    const TaskHandle_t handles[] = {
+        xTaskGetIdleTaskHandle(),
+#if configUSE_TIMERS
+        xTimerGetTimerDaemonTaskHandle(),
+#endif
+    };
+    const size_t handleCount = sizeof(handles) / sizeof(handles[0]);
+    TaskStatus_t status      = {0};
+    size_t count             = 0U;
 
-    for (size_t i = 0U; (i < KERNEL_TASK_COUNT) && (count < maxCount); i++)
+    for (size_t i = 0U; (i < handleCount) && (count < maxCount); i++)
     {
         vTaskGetInfo(handles[i], &status, pdTRUE, eInvalid);
         FillInfo(&status, &list[count]);
