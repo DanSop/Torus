@@ -20,7 +20,8 @@
 
 #define BSP_BOARD_LED_CLOCK_ENABLE() __HAL_RCC_GPIOB_CLK_ENABLE()
 
-/// USART3 is wired to the ST-LINK virtual COM port
+/// USART3 is wired to the ST-LINK virtual COM port. After reset it is clocked from its peripheral bus, which is APB1.
+/// Another USART can be on another bus, so the clock must be changed together with the USART
 #define BSP_BOARD_CONSOLE_USART               USART3
 #define BSP_BOARD_CONSOLE_BAUD                115200U
 #define BSP_BOARD_CONSOLE_IRQ                 USART3_IRQn
@@ -30,6 +31,7 @@
 #define BSP_BOARD_CONSOLE_RX_PIN              GPIO_PIN_9
 #define BSP_BOARD_CONSOLE_PIN_FUNCTION        GPIO_AF7_USART3
 #define BSP_BOARD_CONSOLE_CLOCK_ENABLE()      __HAL_RCC_USART3_CLK_ENABLE()
+#define BSP_BOARD_CONSOLE_CLOCK_HZ()          HAL_RCC_GetPCLK1Freq()
 #define BSP_BOARD_CONSOLE_PORT_CLOCK_ENABLE() __HAL_RCC_GPIOD_CLK_ENABLE()
 
 /// TIM6 drives the HAL millisecond tick, because SysTick belongs to the RTOS
