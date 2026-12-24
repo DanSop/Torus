@@ -30,7 +30,7 @@ _Noreturn void Osal_AssertFailed(void);
 
 #define configUSE_TASK_NOTIFICATIONS  1
 #define configUSE_MUTEXES             1
-#define configUSE_RECURSIVE_MUTEXES   1
+#define configUSE_RECURSIVE_MUTEXES   0
 #define configUSE_COUNTING_SEMAPHORES 1
 #define configQUEUE_REGISTRY_SIZE     0
 #define configUSE_TIMERS              1

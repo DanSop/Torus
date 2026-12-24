@@ -135,15 +135,16 @@ uint32_t Osal_CriticalEnter(void);
 /// @param[in] state The value that the matching Osal_CriticalEnter() returned
 void Osal_CriticalExit(uint32_t state);
 
-/// @brief Creates a mutex. The task that holds it may lock it again
+/// @brief Creates a mutex
 /// @return false if the kernel rejected the mutex
 bool Osal_MutexCreate(Osal_Mutex_t *mutex);
 
 /// @brief Waits for the mutex and takes it
-/// @warning This function must not be called from an interrupt handler
+/// @warning The task that holds the mutex must not lock it again, because it would wait for itself forever. This
+/// function must not be called from an interrupt handler
 void Osal_MutexLock(Osal_Mutex_t *mutex);
 
-/// @brief Releases the mutex once for each Osal_MutexLock()
+/// @brief Releases the mutex. Only the task that holds it may call this function
 void Osal_MutexUnlock(Osal_Mutex_t *mutex);
 
 /// @brief Creates a binary semaphore that is initially empty

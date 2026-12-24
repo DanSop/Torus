@@ -240,19 +240,19 @@ void Osal_CriticalExit(uint32_t state)
 
 bool Osal_MutexCreate(Osal_Mutex_t *mutex)
 {
-    mutex->handle = xSemaphoreCreateRecursiveMutexStatic(&mutex->control);
+    mutex->handle = xSemaphoreCreateMutexStatic(&mutex->control);
 
     return mutex->handle != NULL;
 }
 
 void Osal_MutexLock(Osal_Mutex_t *mutex)
 {
-    xSemaphoreTakeRecursive(mutex->handle, portMAX_DELAY);
+    xSemaphoreTake(mutex->handle, portMAX_DELAY);
 }
 
 void Osal_MutexUnlock(Osal_Mutex_t *mutex)
 {
-    xSemaphoreGiveRecursive(mutex->handle);
+    xSemaphoreGive(mutex->handle);
 }
 
 bool Osal_SemCreate(Osal_Sem_t *sem)
