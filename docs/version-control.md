@@ -42,7 +42,7 @@ This runs `clang-format --dry-run --Werror` across all non-vendor sources and bu
 
 ## Vendor submodules
 
-ST HAL, CMSIS, and FreeRTOS live as pinned git submodules under `firmware/third_party/`:
+Vendor drivers, CMSIS, and FreeRTOS live as pinned git submodules under `firmware/third_party/`:
 
 | Submodule | Path | Pinned tag |
 |---|---|---|

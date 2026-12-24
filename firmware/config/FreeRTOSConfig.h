@@ -52,8 +52,8 @@ _Noreturn void Osal_AssertFailed(void);
 
 #define configASSERT(condition) ((condition) ? (void)0 : Osal_AssertFailed())
 
-/// Cortex-M NVIC priorities (4 bits on STM32 M3/M4/M7; 0 = highest). ISRs < MAX_SYSCALL (0..4) are never masked by
-/// FreeRTOS and must not call RTOS APIs.
+/// Cortex-M NVIC priorities (0 = highest; adjust configPRIO_BITS if target MCU implements != 4 bits). ISRs <
+/// MAX_SYSCALL (0..4) are never masked by FreeRTOS and must not call RTOS APIs.
 #define configPRIO_BITS                              4U
 #define configLIBRARY_LOWEST_INTERRUPT_PRIORITY      15U
 #define configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY 5U

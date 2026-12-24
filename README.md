@@ -1,11 +1,11 @@
 # Torus
 
-Torus is a reusable firmware base for **STM32 Cortex-M4/M7** microcontrollers, built on FreeRTOS, GNU Make, and `arm-none-eabi-gcc` (C11).
+Torus is a reusable firmware base for **Arm Cortex-M4/M7** microcontrollers, built on FreeRTOS, GNU Make, and `arm-none-eabi-gcc` (C11).
 
 - **Static-only**: zero dynamic allocation (`configSUPPORT_DYNAMIC_ALLOCATION=0`, no linker heap, `_sbrk` disabled).
-- **Enforced layering**: per-layer include paths keep ST HAL/CMSIS confined to `firmware/bsp/`.
+- **Enforced layering**: per-layer include paths keep vendor HAL/CMSIS headers confined to `firmware/bsp/`.
 - **Console & non-blocking logging**: interrupt-driven UART CLI (line editing, history, tab completion) sharing one terminal with a non-blocking queued logger.
-- **Reference board**: `nucleo_h743zi` (STM32H743ZI, Cortex-M7). Board code is isolated under `firmware/bsp/<board>/`.
+- **Reference board**: `nucleo_h743zi` (STM32H743ZI, Cortex-M7). All board- and vendor-specific code is isolated under `firmware/bsp/<board>/`.
 
 ## Installation & quick start
 
@@ -48,9 +48,9 @@ Outputs (`.elf`, `.bin`, `.hex`, `.map`, `compile_commands.json`) are written to
 
 ### Starting a new project from Torus
 
-To reuse Torus as the base for another STM32 project:
-1. Copy the repository and set `PRODUCT` in `Makefile`, reset `VERSION`, and update the boot banner in `firmware/app/console/App_BootScreen.c`.
-2. Add or adapt a board folder under `firmware/bsp/<board>/` and swap the STM32 family HAL/CMSIS submodules if targeting a different family (see the porting checklist in [docs/architecture.md](docs/architecture.md)).
+To reuse Torus as the base for another Cortex-M4/M7 project:
+1. Copy the repository, set `PRODUCT` in `Makefile`, reset `VERSION`, and update the boot banner in `firmware/app/console/App_BootScreen.c`.
+2. Add or adapt a board folder under `firmware/bsp/<board>/`, swap the vendor HAL/device submodules for your target MCU, and update the `flash` command in `Makefile` if not using `STM32_Programmer_CLI` (see the porting checklist in [docs/architecture.md](docs/architecture.md)).
 
 ## Submodules
 

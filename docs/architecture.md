@@ -2,7 +2,7 @@
 
 ## Layering & dependency rules
 
-The Makefile enforces layer boundaries via per-layer `INCLUDES`. Code outside `firmware/bsp/` has no include path to ST HAL or CMSIS headers.
+The Makefile enforces layer boundaries via per-layer `INCLUDES`. Code outside `firmware/bsp/` has no include path to vendor HAL or CMSIS headers.
 
 | Layer | Path | Scope | Allowed dependencies |
 |---|---|---|---|
@@ -39,8 +39,8 @@ Running `InitAll()` / `StartAll()` from a task (rather than before `Osal_Start()
 
 ## Interrupts, ticks, & faults
 
-- **Priority grouping**: `NVIC_PRIORITYGROUP_4` (4 preemption bits, 0 subpriority bits on Cortex-M3/M4/M7 STM32s).
-- **Ticks**: FreeRTOS owns `SysTick`, `SVC`, and `PendSV`. The ST HAL 1 ms tick runs on `TIM6` (priority `15`) via `Bsp_HalTick.c`, including `HAL_SuspendTick()` / `HAL_ResumeTick()` overrides so HAL never touches `SysTick`.
+- **Priority grouping**: 4 preemption bits (`configPRIO_BITS = 4U`, 0 subpriority bits on the reference board; adjust `configPRIO_BITS` if targeting an MCU with 3 NVIC priority bits).
+- **Ticks**: FreeRTOS owns `SysTick`, `SVC`, and `PendSV`. On `nucleo_h743zi`, the vendor HAL 1 ms tick is offloaded to `TIM6` (priority `15`) via `Bsp_HalTick.c`, including `HAL_SuspendTick()` / `HAL_ResumeTick()` overrides so the HAL never touches `SysTick`.
 - **Syscall boundary**: `configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY = 5`. ISRs at priorities `0–4` are never masked by FreeRTOS and must not call OSAL; ISRs at `5–15` may call `*FromIsr` APIs (console UART is priority `6`).
 - **Fault handling**: `NMI`, `HardFault`, `MemManage`, `BusFault`, `UsageFault`, failed `configASSERT()`, and `vApplicationStackOverflowHook()` all funnel into `Bsp_Mcu_Halt()` (disables IRQs, lights the fault LED, spins).
 
@@ -78,8 +78,8 @@ Supported board: `firmware/bsp/nucleo_h743zi` (STM32H743ZI / NUCLEO-H743ZI2).
 | `drivers/` | Board implementations of `firmware/bsp/include/*.h` |
 
 To add a board:
-1. Copy `firmware/bsp/nucleo_h743zi` to `firmware/bsp/<board>` and add the target family's HAL/CMSIS submodules under `firmware/third_party/` if needed.
-2. Update `Bsp_Board.mk` (`CPU_FLAGS`, `KERNEL_PORT_DIR`, `LINKER_SCRIPT`, `BOARD_DEFINES`, `VENDOR_SOURCES`).
+1. Copy `firmware/bsp/nucleo_h743zi` to `firmware/bsp/<board>` and add the target MCU's vendor HAL/CMSIS submodules under `firmware/third_party/` if needed.
+2. Update `Bsp_Board.mk` (`CPU_FLAGS`, `KERNEL_PORT_DIR`, `LINKER_SCRIPT`, `BOARD_DEFINES`, `VENDOR_SOURCES`) and adjust the `flash` target in `Makefile` if using a different programmer.
 3. Update `Bsp_Board.h`, `Bsp_Mcu.c`, `Bsp_HalTick.c`, and `<mcu>_flash.ld` (verify that placing `.stack` at the bottom of `RAM` lands below an unmapped gap on the target MCU).
-4. If targeting **Cortex-M0/M0+** or **Cortex-M33**, adjust `firmware/config/FreeRTOSConfig.h` (priority bits, `configUSE_PORT_OPTIMISED_TASK_SELECTION`, or CM33 TrustZone/FPU/MPU defines).
+4. Verify `firmware/config/FreeRTOSConfig.h` for the target core (`configPRIO_BITS` on MCUs with fewer than 4 NVIC priority bits; `configUSE_PORT_OPTIMISED_TASK_SELECTION` on Cortex-M0/M0+; TrustZone/FPU/MPU defines on Cortex-M33).
 5. Build with `./build.sh BOARD=<board> check`.
