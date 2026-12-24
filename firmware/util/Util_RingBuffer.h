@@ -1,6 +1,6 @@
 /// @file
 /// @brief Implements a byte ring buffer for one producer and one consumer. It can be shared between an interrupt
-/// and a task without locks
+/// and a task without locks, as long as both run on the same CPU core
 
 #ifndef UTIL_RING_BUFFER_H_
 #define UTIL_RING_BUFFER_H_

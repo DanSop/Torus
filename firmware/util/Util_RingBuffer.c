@@ -5,6 +5,7 @@
 #include "Util_RingBuffer.h"
 
 // Standard library
+#include <stdatomic.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -31,7 +32,10 @@ bool Util_RingBuffer_Push(Util_RingBuffer_t *ring, uint8_t value)
     if ((head - ring->tail) > ring->mask) return false;
 
     ring->data[head & ring->mask] = value;
-    ring->head                    = head + 1U;
+
+    // The byte must be stored before the consumer can see the new index
+    atomic_signal_fence(memory_order_release);
+    ring->head = head + 1U;
 
     return true;
 }
@@ -42,7 +46,10 @@ bool Util_RingBuffer_Pop(Util_RingBuffer_t *ring, uint8_t *value)
 
     if (ring->head == tail) return false;
 
-    *value     = ring->data[tail & ring->mask];
+    // The byte must be read after the index that announced it and before the producer may overwrite it
+    atomic_signal_fence(memory_order_acquire);
+    *value = ring->data[tail & ring->mask];
+    atomic_signal_fence(memory_order_release);
     ring->tail = tail + 1U;
 
     return true;
