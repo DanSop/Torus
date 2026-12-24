@@ -66,7 +66,7 @@ typedef struct Osal_TaskInfo
 typedef struct Osal_TimerDef
 {
     const char *name;
-    uint32_t periodMs; ///< The time until the timer expires. It must not be 0
+    uint32_t periodMs; ///< The time until the timer expires. It must be at least one tick of the kernel
     bool isPeriodic;   ///< A periodic timer restarts itself each time it expires
     Osal_TimerCallback_t callback;
     void *argument;      ///< The value that is passed to the callback
@@ -191,7 +191,7 @@ bool Osal_QueueSendFromIsr(Osal_Queue_t *queue, const void *item);
 bool Osal_QueueReceive(Osal_Queue_t *queue, void *item, uint32_t timeoutMs);
 
 /// @brief Creates a software timer. The timer does not run until Osal_TimerStart() is called
-/// @return false if the kernel rejected the timer
+/// @return false if the period is shorter than one tick or the kernel rejected the timer
 bool Osal_TimerCreate(const Osal_TimerDef_t *def);
 
 /// @brief Starts the timer, or restarts it if it is already running

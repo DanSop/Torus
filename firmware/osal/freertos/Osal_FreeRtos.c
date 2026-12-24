@@ -324,12 +324,15 @@ bool Osal_QueueReceive(Osal_Queue_t *queue, void *item, uint32_t timeoutMs)
 bool Osal_TimerCreate(const Osal_TimerDef_t *def)
 {
     BaseType_t autoReload = def->isPeriodic ? pdTRUE : pdFALSE;
+    TickType_t period     = pdMS_TO_TICKS(def->periodMs);
     Osal_Timer_t *timer   = def->timer;
+
+    // The kernel stops the firmware with an assertion when the period is 0 ticks
+    if (period == 0U) return false;
 
     timer->callback = def->callback;
     timer->argument = def->argument;
-    timer->handle =
-        xTimerCreateStatic(def->name, pdMS_TO_TICKS(def->periodMs), autoReload, timer, TimerExpired, &timer->control);
+    timer->handle   = xTimerCreateStatic(def->name, period, autoReload, timer, TimerExpired, &timer->control);
 
     return timer->handle != NULL;
 }
