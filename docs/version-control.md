@@ -29,7 +29,7 @@ This runs `clang-format --dry-run --Werror` across all non-vendor sources and bu
 ## Releasing
 
 1. Update `VERSION` and commit.
-2. Tag `HEAD` with an annotated tag (annotations serve as the changelog — list with `git tag -n`):
+2. Tag `HEAD` with an annotated tag (annotations serve as the changelog; list with `git tag -n`):
    ```sh
    git tag -a v0.4.0 -m "Non-blocking logging and BSP fixes"
    ```

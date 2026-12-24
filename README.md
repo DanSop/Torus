@@ -1,15 +1,14 @@
 # Torus
 
-Torus is a reusable firmware base for **Arm Cortex-M4/M7** microcontrollers, built on FreeRTOS, GNU Make, and `arm-none-eabi-gcc` (C11).
+Torus is a reusable firmware base for Arm Cortex-M4/M7 microcontrollers, built on FreeRTOS, GNU Make, and `arm-none-eabi-gcc` (C11).
 
-- **Static-only**: zero dynamic allocation (`configSUPPORT_DYNAMIC_ALLOCATION=0`, no linker heap, `_sbrk` disabled).
-- **Enforced layering**: per-layer include paths keep vendor HAL/CMSIS headers confined to `firmware/bsp/`.
-- **Console & non-blocking logging**: interrupt-driven UART CLI (line editing, history, tab completion) sharing one terminal with a non-blocking queued logger.
-- **Reference board**: `nucleo_h743zi` (STM32H743ZI, Cortex-M7). All board- and vendor-specific code is isolated under `firmware/bsp/<board>/`.
+- Static-only: zero dynamic allocation (`configSUPPORT_DYNAMIC_ALLOCATION=0`, no linker heap, `_sbrk` disabled).
+- Enforced layering: per-layer include paths keep vendor HAL/CMSIS headers confined to `firmware/bsp/`.
+- Console and non-blocking logging: interrupt-driven UART CLI (line editing, history, tab completion) sharing one terminal with a non-blocking queued logger.
 
 ## Installation & quick start
 
-1. Install the required toolchain (`arm-none-eabi-gcc`, GNU Make, Git, `STM32_Programmer_CLI`, `clang-format`) — see [docs/setup.md](docs/setup.md) for Windows and Linux commands.
+1. Install the required toolchain (`arm-none-eabi-gcc`, GNU Make, Git, `STM32_Programmer_CLI`, `clang-format`); see [docs/setup.md](docs/setup.md) for Windows and Linux commands.
 2. Clone the repository with its submodules:
 
 ```sh
@@ -23,7 +22,7 @@ If already cloned without `--recurse-submodules`, fetch them with:
 git submodule update --init --recursive
 ```
 
-3. Build, check formatting, and flash the reference board:
+3. Build, check formatting, and flash the board:
 
 ```sh
 ./build.sh check   # Windows: build.bat check
@@ -72,6 +71,6 @@ Vendor dependencies are pinned under `firmware/third_party/`:
 
 ## Documentation
 
-- [Architecture](docs/architecture.md) — layer boundaries, boot sequence, interrupt/tick ownership, memory map, and porting checklist
-- [Setup](docs/setup.md) — toolchain installation, flashing, `clangd` integration, and serial console
-- [Version control](docs/version-control.md) — versioning, image naming, release workflow, and submodule pinning
+- [Architecture](docs/architecture.md): layer boundaries, boot sequence, interrupt/tick ownership, memory map, and porting checklist
+- [Setup](docs/setup.md): toolchain installation, flashing, `clangd` integration, and serial console
+- [Version control](docs/version-control.md): versioning, image naming, release workflow, and submodule pinning

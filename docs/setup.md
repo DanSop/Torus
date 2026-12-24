@@ -66,4 +66,4 @@ This invokes `STM32_Programmer_CLI -c port=SWD mode=UR -w <image>.elf -v -rst`. 
 
 ## Serial console
 
-Connect a VT100/ANSI terminal (e.g., `tio`, `picocom`, `minicom`, PuTTY, Tera Term) to the ST-LINK VCP at **115200 8N1**. Type `help` for available commands.
+Connect a VT100/ANSI terminal (e.g., `tio`, `picocom`, `minicom`, PuTTY, Tera Term) to the ST-LINK VCP at `115200 8N1`. Type `help` for available commands.
