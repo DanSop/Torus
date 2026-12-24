@@ -1,32 +1,25 @@
 # Setup
 
-This document describes how to install the required tools, build the firmware, program the board and connect to
-the console.
+## Toolchain
 
-## Required tools
+All tools below must be on `PATH`:
 
-The following tools must be available on the `PATH`.
-
-| Tool | Version | Purpose |
+| Tool | Version | Notes |
 |---|---|---|
-| Arm GNU Toolchain (`arm-none-eabi-gcc`) | 14.2 | Compiles and links the firmware. |
-| GNU Make | 4.x | Runs the build. |
-| Git | Any recent version | Retrieves the submodules and provides the version information. |
-| STM32CubeProgrammer (`STM32_Programmer_CLI`) | Any recent version | Programs the board. |
-| clang-format | 23 | Formats the source code. |
+| `arm-none-eabi-gcc` | 14.2+ | Arm GNU Toolchain (`gcc`, `objcopy`) |
+| GNU Make | 4.x | Build driver |
+| Git | Recent | Submodules and build version metadata |
+| `STM32_Programmer_CLI` | Recent | Included with STM32CubeProgrammer; add its `bin/` directory to `PATH` |
+| `clang-format` | 15+ (repo uses 23) | Use the same major version across machines to avoid formatting diffs |
 
 ### Windows
 
-The tools can be installed with [scoop](https://scoop.sh):
-
-```
+```powershell
 scoop install git make
 scoop install extras/gcc-arm-none-eabi
 ```
 
-`build.bat` relies on the Unix utilities that are distributed with Git for Windows, so a standard Git for Windows
-installation is required. clang-format is distributed with LLVM and is also available as the `clang-format` Python
-package.
+`build.bat` prepends Git for Windows' `usr/bin` to `PATH` so Make has a POSIX shell and standard coreutils (`cmp`, `sed`, `sha256sum`, `rm`). `clang-format` can be installed via LLVM or `pip install clang-format`.
 
 ### Linux
 
@@ -36,33 +29,35 @@ Fedora:
 sudo dnf install git make clang-tools-extra arm-none-eabi-gcc-cs arm-none-eabi-newlib
 ```
 
-Debian and Ubuntu:
+Debian / Ubuntu:
 
 ```sh
 sudo apt install git make clang-format gcc-arm-none-eabi libnewlib-arm-none-eabi
 ```
-
-### STM32CubeProgrammer
-
-STM32CubeProgrammer is available from st.com. After the installation add its `bin` folder to the `PATH`.
 
 ## Building
 
 ```sh
 git clone --recurse-submodules <repository url>
 cd Torus
-./build.sh build            # Windows: build.bat build
+./build.sh check                    # Windows: build.bat check
+./build.sh BOARD=nucleo_h743zi V=1  # Override board or show full commands
 ```
 
-The build writes the images to the `build` folder and the object files to `build/obj`. Run `./build.sh help`
-(`build.bat help` on Windows) for a list of all commands.
+- Images (`.elf`, `.bin`, `.hex`, `.map`) are written to `build/`.
+- `build/compile_commands.json` is generated automatically for `clangd` / IDE indexing.
+- Run `./build.sh help` (`build.bat help`) for all targets.
 
-## Programming the board
+## Flashing
 
-Connect the ST-LINK USB port of the board to the computer and run `./build.sh flash` (`build.bat flash` on
-Windows). The command programs the image over SWD, verifies it and resets the board.
+Connect the ST-LINK USB port and run:
 
-## Console
+```sh
+./build.sh flash   # Windows: build.bat flash
+```
 
-The ST-LINK provides a virtual serial port, which the firmware uses for its console. Configure the terminal for
-115200 baud, 8N1. Enter `help` for a list of commands.
+This invokes `STM32_Programmer_CLI -c port=SWD mode=UR -w <image>.elf -v -rst`. Connect-under-reset (`mode=UR`) requires `NRST` to be wired on custom boards.
+
+## Serial console
+
+Connect a VT100/ANSI terminal (e.g., `tio`, `picocom`, `minicom`, PuTTY, Tera Term) to the ST-LINK VCP at **115200 8N1**. Type `help` for available commands.
