@@ -1,5 +1,5 @@
 /// @file
-/// @brief Implements the boot screen
+/// @brief Startup banner printer
 
 // Own header
 #include "App_BootScreen.h"

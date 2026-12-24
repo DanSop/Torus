@@ -1,6 +1,5 @@
 /// @file
-/// @brief Implements a byte ring buffer for one producer and one consumer. It can be shared between an interrupt
-/// and a task without locks, as long as both run on the same CPU core
+/// @brief Lock-free single-producer, single-consumer (SPSC) byte ring buffer (single-core task/ISR safe)
 
 #ifndef UTIL_RING_BUFFER_H_
 #define UTIL_RING_BUFFER_H_
@@ -9,32 +8,32 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/// @brief Holds the state of a ring buffer. The storage belongs to the caller
+/// @brief Ring buffer control state (backing storage is caller-owned)
 typedef struct Util_RingBuffer
 {
     uint8_t *data;
-    uint32_t mask;          ///< The buffer size minus one
-    volatile uint32_t head; ///< This index runs freely and is masked on use. Only the producer writes it
-    volatile uint32_t tail; ///< This index runs freely and is masked on use. Only the consumer writes it
+    uint32_t mask;          ///< size - 1 (power-of-two wrap mask)
+    volatile uint32_t head; ///< Free-running write index (producer-owned)
+    volatile uint32_t tail; ///< Free-running read index (consumer-owned)
 } Util_RingBuffer_t;
 
-/// @brief Attaches storage to a ring buffer and empties it
-/// @param[in] size The storage size in bytes, which must be a power of two
+/// @brief Attach backing storage and reset the ring
+/// @param[in] size Storage size in bytes (must be a power of two)
 /// @return false if size is not a power of two
 bool Util_RingBuffer_Init(Util_RingBuffer_t *ring, uint8_t *storage, uint32_t size);
 
-/// @brief Adds one byte
-/// @return false if the buffer is full
-/// @warning Only the producer may call this function
+/// @brief Push one byte
+/// @return false if full
+/// @warning Single producer only
 bool Util_RingBuffer_Push(Util_RingBuffer_t *ring, uint8_t value);
 
-/// @brief Removes the oldest byte
-/// @param[out] value Receives the byte. It is only written when the function returns true
-/// @return false if the buffer is empty
-/// @warning Only the consumer may call this function
+/// @brief Pop the oldest byte
+/// @param[out] value Written only on true return
+/// @return false if empty
+/// @warning Single consumer only
 bool Util_RingBuffer_Pop(Util_RingBuffer_t *ring, uint8_t *value);
 
-/// @brief Returns the number of bytes that are waiting to be popped
+/// @brief Number of bytes currently queued
 uint32_t Util_RingBuffer_Count(const Util_RingBuffer_t *ring);
 
 #endif // UTIL_RING_BUFFER_H_

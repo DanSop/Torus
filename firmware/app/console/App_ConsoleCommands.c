@@ -1,5 +1,5 @@
 /// @file
-/// @brief Implements the console commands and the command table
+/// @brief Application CLI command handlers and dispatch table
 
 // Own header
 #include "App_ConsoleCommands.h"
@@ -25,7 +25,7 @@
 
 #define KERNEL_TASK_MAX   4U
 #define TEXT_CLEAR_SCREEN "\x1b[2J\x1b[H"
-#define RESET_DELAY_MS    100U // This delay lets the last message leave the UART before the reset
+#define RESET_DELAY_MS    100U // Allow UART TX to drain before NVIC_SystemReset()
 #define MS_PER_SECOND     1000U
 #define SECONDS_PER_MIN   60U
 #define MINUTES_PER_HOUR  60U
@@ -66,7 +66,7 @@ static Srv_Cli_Status_t RunUptime(int argc, char *argv[])
     return SRV_CLI_STATUS_OK;
 }
 
-// Prints one task of the registry: its lifecycle state and telemetry, and its kernel state if it has been created
+// Print one registered task's lifecycle, kernel state, and telemetry
 static void PrintTask(const char *name, const App_Task_Context_t *context)
 {
     Osal_TaskInfo_t info  = {0};
@@ -103,7 +103,7 @@ static Srv_Cli_Status_t RunTasks(int argc, char *argv[])
         PrintTask(App_TaskRegistry_Name(i), App_TaskRegistry_Context(i));
     }
 
-    // The tasks that the kernel runs for itself have no context, so only their kernel state is shown
+    // Kernel-owned tasks (idle, timer daemon) have no App_Task_Context_t
     kernelCount = Osal_KernelTaskList(kernelTasks, KERNEL_TASK_MAX);
     for (size_t i = 0U; i < kernelCount; i++)
     {
@@ -151,7 +151,6 @@ static Srv_Cli_Status_t RunReset(int argc, char *argv[])
     Bsp_Mcu_Reset();
 }
 
-// The command table follows the handlers because it refers to them
 static const Srv_Cli_Command_t g_commands[] = {
     {"version", "", "Show the firmware version and the commit it was built from", RunVersion},
     {"uptime", "", "Show the time since start", RunUptime},

@@ -1,5 +1,5 @@
 /// @file
-/// @brief Provides the core functions of the board: clock setup, reset and the handling of unrecoverable errors
+/// @brief Board-independent MCU control (clocks, reset reason, reset, fatal halt)
 
 #ifndef BSP_MCU_H_
 #define BSP_MCU_H_
@@ -8,23 +8,22 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/// @brief Brings up the vendor HAL, the time base and the clock tree
-/// @return false if an oscillator or the PLL did not start
-/// @warning Call this function once at the start of main(), before the scheduler runs
+/// @brief Initialize HAL, clocks, cache, HAL tick timer, and NVIC priorities
+/// @return false if regulator scaling, oscillator, or PLL init failed
+/// @warning Call once at the start of main(), before Osal_Start()
 bool Bsp_Mcu_Init(void);
 
-/// @brief Returns the CPU clock frequency in Hz
+/// @brief Core clock frequency in Hz
 uint32_t Bsp_Mcu_ClockHz(void);
 
-/// @brief Returns the cause of the last reset, for example "power-on" or "watchdog"
+/// @brief Human-readable cause of the last reset (captured once during Bsp_Mcu_Init())
 const char *Bsp_Mcu_ResetReason(void);
 
-/// @brief Resets the microcontroller
+/// @brief Trigger a software reset via NVIC_SystemReset()
 _Noreturn void Bsp_Mcu_Reset(void);
 
-/// @brief Stops the firmware after an unrecoverable error. It masks the interrupts, turns the fault LED on and halts
-/// @note This function is safe to call from any context, including interrupt handlers, and before the drivers are
-/// initialised
+/// @brief Unrecoverable fault trap: mask IRQs, light fault LED, spin forever
+/// @note Safe from any context (including ISRs and pre-init)
 _Noreturn void Bsp_Mcu_Halt(void);
 
 #endif // BSP_MCU_H_

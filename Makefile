@@ -1,8 +1,5 @@
-# This Makefile builds the Torus firmware.
-#
-# Use build.sh or build.bat to run it. It can also be called directly:
-#   make [BOARD=<board>] [V=1] <target>
-# Run "make help" to list the targets. The recipes need a POSIX shell. On Windows build.bat provides one.
+# Torus firmware build. Invoke via build.sh / build.bat, or directly in a POSIX shell:
+#   make [BOARD=<board>] [V=1] <target>  ("make help" lists targets)
 
 ifneq ($(shell echo "sh"),sh)
 $(error This Makefile needs a POSIX shell. On Windows it must be run through build.bat)
@@ -11,7 +8,7 @@ endif
 PRODUCT := Torus
 BOARD   ?= nucleo_h743zi
 
-# Images go to build/ and the object files are below it
+# Versioned images land in build/; intermediates live under build/obj/<board>/
 BUILD_DIR := build
 OBJ_DIR   := $(BUILD_DIR)/obj/$(BOARD)
 
@@ -20,7 +17,7 @@ OBJCOPY := arm-none-eabi-objcopy
 
 MAKEFLAGS += --no-print-directory
 
-# When "clean" is given together with other targets, they run one after the other in the given order
+# Serialize goals when clean is requested alongside a build (e.g., "clean build")
 ifneq ($(filter clean,$(MAKECMDGOALS)),)
 .NOTPARALLEL:
 endif
@@ -29,7 +26,7 @@ empty :=
 space := $(empty) $(empty)
 comma := ,
 
-# Setting V=1 shows the full command line of every step
+# V=1 prints full compiler/linker invocations
 ifeq ($(V),1)
 Q :=
 else
@@ -38,7 +35,7 @@ endif
 
 # ---- Version ----
 
-# The version is taken from the VERSION file and from the state of the git repository
+# Version derived from VERSION and git state
 
 VERSION       := $(strip $(file < VERSION))
 VERSION_PARTS := $(subst ., ,$(VERSION))
@@ -47,7 +44,7 @@ ifneq ($(words $(VERSION_PARTS)),3)
 $(error The VERSION file must contain MAJOR.MINOR.PATCH but it contains '$(VERSION)')
 endif
 
-# The git queries are skipped when no target builds anything, which keeps those commands fast
+# Skip git queries for non-build targets
 BUILD_GOALS := $(filter-out help clean format format-check,$(or $(MAKECMDGOALS),all))
 ifneq ($(BUILD_GOALS),)
 GIT_HASH   := $(shell git rev-parse --short=7 HEAD 2>/dev/null)
@@ -57,14 +54,14 @@ GIT_TAG    := $(shell git describe --tags --exact-match HEAD 2>/dev/null)
 GIT_DIRTY  := $(if $(shell git status --porcelain 2>/dev/null),1,0)
 endif
 
-# The build still works when the source tree was copied without its .git folder
+# Fallback when building outside a git worktree
 ifeq ($(GIT_HASH),)
 GIT_HASH   := unknown
 GIT_BRANCH := unknown
 GIT_DATE   := unknown
 endif
 
-# The plain version number is only used when the tree is clean and HEAD is exactly on the tag v<VERSION>
+# Bare X.Y.Z only on a clean tree tagged v<VERSION>
 ifeq ($(GIT_TAG)/$(GIT_DIRTY),v$(VERSION)/0)
 IS_RELEASE     := 1
 VERSION_STRING := $(VERSION)
@@ -73,7 +70,7 @@ IS_RELEASE     := 0
 VERSION_STRING := $(VERSION)-g$(GIT_HASH)$(if $(filter 1,$(GIT_DIRTY)),-dirty)
 endif
 
-# One name identifies a build everywhere: in the prompt, on the boot screen and in the image file names
+# Shared build identifier for prompt, boot screen, and output artifacts
 VERSION_NAME := $(PRODUCT)-v$(VERSION_STRING)
 IMAGE_NAME   := $(VERSION_NAME)-$(BOARD)
 
@@ -81,8 +78,8 @@ IMAGE_NAME   := $(VERSION_NAME)-$(BOARD)
 
 KERNEL_DIR := firmware/third_party/FreeRTOS-Kernel
 
-# The board file sets these variables: CPU_FLAGS, BOARD_DIR, BOARD_INCLUDES, BOARD_DEFINES, BOARD_SOURCES,
-# VENDOR_SOURCES, VENDOR_INCLUDES, KERNEL_PORT_DIR and LINKER_SCRIPT
+# Board makefile defines: CPU_FLAGS, BOARD_DIR, BOARD_INCLUDES, BOARD_DEFINES, BOARD_SOURCES,
+# VENDOR_SOURCES, VENDOR_INCLUDES, KERNEL_PORT_DIR, LINKER_SCRIPT
 include firmware/bsp/$(BOARD)/config/Bsp_Board.mk
 
 APP_SOURCES := \
@@ -122,11 +119,11 @@ OBJECTS := $(patsubst %,$(OBJ_DIR)/%.o,$(basename $(SOURCES)))
 
 # ---- Flags ----
 
-# The code is optimised and the .elf file contains the full debug information
+# Optimized build with full DWARF debug info in the ELF
 CFLAGS := $(CPU_FLAGS) -std=gnu11 -O2 -g3 -ffunction-sections -fdata-sections -fno-common \
           -DTORUS_BOARD_NAME='"$(BOARD)"'
 
-# These warnings apply to the project code. The vendor code is built without them
+# Strict warnings for project code only; third_party/ overrides this with -w
 WARNINGS := -Wall -Wextra -Wno-unused-parameter -Werror -Wundef -Wshadow -Wconversion -Wcast-qual \
             -Wswitch-default -Wformat=2 -Wdouble-promotion -Wstrict-prototypes -Wmissing-prototypes
 
@@ -135,9 +132,7 @@ LDFLAGS := $(CPU_FLAGS) -T$(LINKER_SCRIPT) --specs=nano.specs -Wl,--gc-sections 
 
 DEFINES :=
 
-# Each layer is compiled with its own include paths. This means that a layer can only include the headers
-# that it is allowed to depend on. The application code and the service code have no include path to the
-# vendor drivers
+# Per-layer include isolation: app/ and services/ have no include path to vendor HAL/CMSIS headers
 
 APP_INCLUDES     := -Ifirmware/app/main -Ifirmware/app/startup -Ifirmware/app/console -Ifirmware/app/heartbeat \
                     -Ifirmware/app/debug
@@ -166,18 +161,16 @@ $(OBJ_DIR)/firmware/third_party/%.o:       WARNINGS := -w
 
 ELF   := $(OBJ_DIR)/$(PRODUCT).elf
 
-# The compile database lets editors such as clangd use the same flags as the build. Each compile step writes its
-# own entry next to its object file, and the database collects the entries of all C files
+# Generate compile_commands.json for clangd by emitting a per-TU fragment next to each .o
 DATABASE  := $(BUILD_DIR)/compile_commands.json
 C_OBJECTS := $(patsubst %,$(OBJ_DIR)/%.o,$(basename $(filter %.c,$(SOURCES))))
 
-# Turns a compile command into one database entry. The shell quotes are removed and the double quotes are escaped,
-# so that each word of the command becomes one JSON string
+# Format one compile command as a JSON entry (strip shell single-quotes, escape double-quotes)
 compile_arguments = $(subst $(space),$(comma),$(foreach word,$(subst ',,$(1)),"$(subst ",\",$(word))"))
 compile_entry     = {"directory":"$(CURDIR)","file":"$(1)","arguments":[$(call compile_arguments,$(2))]}
 IMAGE := $(BUILD_DIR)/$(IMAGE_NAME)
 
-# The vendor code is not formatted
+# Exclude third_party/ from clang-format
 FORMAT_FILES := $(filter-out firmware/third_party/%,\
                 $(wildcard firmware/*/*.[ch] firmware/*/*/*.[ch] firmware/*/*/*/*.[ch]))
 
@@ -186,7 +179,7 @@ FORMAT_FILES := $(filter-out firmware/third_party/%,\
 
 all build: $(IMAGE).elf $(DATABASE)
 
-# Everything is rebuilt when the flags or the source lists change
+# Rebuild all objects if build flags or source lists change
 $(OBJECTS): Makefile firmware/bsp/$(BOARD)/config/Bsp_Board.mk
 
 $(OBJ_DIR)/%.o: %.c
@@ -207,8 +200,7 @@ $(ELF): $(OBJECTS) $(LINKER_SCRIPT)
 	@echo "LD  $@"
 	$(Q)$(CC) $(LDFLAGS) $(OBJECTS) -o $@
 
-# This rule copies the image to build/ under its versioned name and creates the .bin, .hex and .map files next
-# to it. The image files of earlier versions are deleted first so that build/ only holds the current version
+# Stage versioned .elf/.bin/.hex/.map in build/, pruning previous version artifacts for this board
 $(IMAGE).elf: $(ELF)
 	@mkdir -p $(BUILD_DIR)
 	@rm -f $(BUILD_DIR)/$(PRODUCT)-v*-$(BOARD).* $(BUILD_DIR)/SHA256SUMS
@@ -218,9 +210,7 @@ $(IMAGE).elf: $(ELF)
 	@$(OBJCOPY) -O ihex $(ELF) $(IMAGE).hex
 	@echo "$(VERSION_NAME) -> $(IMAGE).elf"
 
-# The version is passed to the code as defines that are only given to Srv_Version.c. The stamp file is only
-# rewritten when the version text changes. This means that Srv_Version.c is only recompiled when the version has
-# changed
+# Inject version macros into Srv_Version.c only; stamp file avoids recompiling unless version metadata changes
 VERSION_OBJECT := $(OBJ_DIR)/firmware/services/version/Srv_Version.o
 VERSION_STAMP  := $(OBJ_DIR)/version.txt
 VERSION_TEXT   := $(VERSION_STRING) $(GIT_BRANCH) $(GIT_DATE)
@@ -274,7 +264,7 @@ else ifneq ($(IS_RELEASE),1)
 	@exit 1
 endif
 
-# The help text is printed by make itself, without starting a shell for every line
+# Printed directly by make without spawning subshells
 define HELP_TEXT
 Usage: build <command>
 

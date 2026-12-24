@@ -1,5 +1,4 @@
-/* This linker script places the application in the internal flash of the STM32H743ZI. There is no bootloader
-   and no heap */
+/* STM32H743ZI internal flash layout (no bootloader, no heap) */
 
 ENTRY(Reset_Handler)
 
@@ -12,7 +11,7 @@ MEMORY
     RAM_D3 (rw) : ORIGIN = 0x38000000, LENGTH = 64K    /* SRAM4 */
 }
 
-/* This is the stack of main() and of every interrupt handler. The tasks have their own stacks in .bss */
+/* MSP stack for main() and ISRs; task stacks live in .bss */
 _main_stack_size = 0x1000;
 
 SECTIONS
@@ -81,8 +80,8 @@ SECTIONS
         PROVIDE_HIDDEN(__fini_array_end = .);
     } > FLASH
 
-    /* The stack is the first thing in RAM. An overflow of this stack therefore runs off the bottom of the RAM
-       region and faults at once, instead of quietly overwriting .data or .bss */
+    /* Placed at the bottom of AXI SRAM so an MSP overflow faults immediately into unmapped memory instead of
+       corrupting .data/.bss */
     .stack (NOLOAD) :
     {
         . = ALIGN(8);

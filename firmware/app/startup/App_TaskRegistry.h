@@ -1,9 +1,7 @@
 /// @file
-/// @brief Lists every application task with its Init and Start functions, so that the startup task can bring up all
-/// of them without knowing any of them
+/// @brief Central application task table for two-phase startup and CLI inspection
 ///
-/// To add a task, write its module with an Init, a Start and a Context function, add a row to the table in
-/// App_TaskRegistry.c and give the task a priority and a stack size in Cfg_Tasks.h
+/// To add a task: implement Init/Start/Context, add a row in App_TaskRegistry.c, and size it in Cfg_Tasks.h.
 
 #ifndef APP_TASK_REGISTRY_H_
 #define APP_TASK_REGISTRY_H_
@@ -15,23 +13,19 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-/// @brief Calls the Init function of every task, in table order
-/// @return false if an Init function failed. The tasks after it are not initialised
+/// @brief Run every task's Init() in table order (aborts on first failure)
 bool App_TaskRegistry_InitAll(void);
 
-/// @brief Calls the Start function of every task, in table order
-/// @return false if a Start function failed. The tasks after it are not started
+/// @brief Run every task's Start() in table order (aborts on first failure)
 bool App_TaskRegistry_StartAll(void);
 
-/// @brief Returns the number of tasks in the registry
+/// @brief Number of registered application tasks
 size_t App_TaskRegistry_Count(void);
 
-/// @brief Returns the name of a task
-/// @return NULL if the index is not valid
+/// @brief Task name at index, or NULL if out of range
 const char *App_TaskRegistry_Name(size_t index);
 
-/// @brief Returns the context of a task, for reading its state and its telemetry
-/// @return NULL if the index is not valid
+/// @brief Read-only task context at index, or NULL if out of range
 const App_Task_Context_t *App_TaskRegistry_Context(size_t index);
 
 #endif // APP_TASK_REGISTRY_H_

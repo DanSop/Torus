@@ -1,6 +1,5 @@
 /// @file
-/// @brief Entry point of the firmware. It brings up the microcontroller and the terminal, creates the startup task
-/// and starts the scheduler
+/// @brief Firmware entry point: MCU/UART bring-up, early console, startup task, and scheduler launch
 
 // Application
 #include "App_ConsoleTask.h"
@@ -34,10 +33,10 @@ int main(void)
         Bsp_Mcu_Halt();
     }
 
-    // The terminal works from here on, so the boot screen and the log lines of the startup are visible
+    // Synchronous polled console active from here for boot screen and early startup logs
     App_ConsoleTask_EarlyInit();
 
-    // The startup task initialises and starts every other task once the scheduler is running
+    // Deferred InitAll()/StartAll() runs inside the startup task once the scheduler unmasks IRQs
     if (!App_SystemStartup_Create())
     {
         SRV_LOG_ERROR(LOG_TAG, "the startup task could not be created");

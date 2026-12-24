@@ -1,5 +1,5 @@
 /// @file
-/// @brief Implements the OS interface on top of the FreeRTOS kernel
+/// @brief FreeRTOS backend for Osal.h
 
 // Own header
 #include "Osal.h"
@@ -75,7 +75,7 @@ static void FillInfo(const TaskStatus_t *status, Osal_TaskInfo_t *info)
     info->stackFreeWords = (uint32_t)status->usStackHighWaterMark;
 }
 
-// The kernel calls this function for every expired timer. It passes the call on to the callback of that timer
+// Dispatch FreeRTOS timer expiry to the user callback stored in timer ID
 static void TimerExpired(TimerHandle_t handle)
 {
     const Osal_Timer_t *timer = pvTimerGetTimerID(handle);
@@ -103,7 +103,6 @@ void Osal_AssertFailed(void)
 
 void vApplicationStackOverflowHook(TaskHandle_t task, char *taskName)
 {
-    // The kernel calls this function when a task has run past the end of its stack
     Fatal();
 }
 
@@ -111,7 +110,7 @@ void Osal_Start(void)
 {
     vTaskStartScheduler();
 
-    // This line is only reached when the kernel could not create its own tasks
+    // Reached only if idle/timer task creation failed
     Fatal();
 }
 
@@ -129,7 +128,7 @@ void Osal_TaskExit(void)
 {
     vTaskDelete(NULL);
 
-    // The call above does not return because it deletes the calling task
+    // Satisfy _Noreturn; vTaskDelete(NULL) does not return
     for (;;)
     {
     }
@@ -228,7 +227,7 @@ void Osal_DelayMs(uint32_t delayMs)
 
 uint32_t Osal_TimeMs(void)
 {
-    // The tick count is widened first so that the multiplication cannot overflow at tick rates above 1 kHz
+    // Widen before multiplying to avoid 32-bit overflow at >1 kHz tick rates
     uint64_t timeMs = ((uint64_t)xTaskGetTickCount() * MS_PER_SECOND) / configTICK_RATE_HZ;
 
     return (uint32_t)timeMs;
@@ -236,8 +235,7 @@ uint32_t Osal_TimeMs(void)
 
 uint32_t Osal_CriticalEnter(void)
 {
-    // NOTE: taskENTER_CRITICAL() would leave the interrupts masked when it is used before the scheduler runs. This
-    // variant restores the previous state and is also valid in a task
+    // Use FROM_ISR variant so pre-scheduler calls restore BASEPRI cleanly instead of leaving IRQs masked
     return (uint32_t)taskENTER_CRITICAL_FROM_ISR();
 }
 
@@ -332,7 +330,7 @@ bool Osal_TimerCreate(const Osal_TimerDef_t *def)
     TickType_t period     = pdMS_TO_TICKS(def->periodMs);
     Osal_Timer_t *timer   = def->timer;
 
-    // The kernel stops the firmware with an assertion when the period is 0 ticks
+    // FreeRTOS asserts on 0-tick periods
     if (period == 0U) return false;
 
     timer->callback = def->callback;
@@ -391,7 +389,7 @@ bool Osal_EventWait(Osal_Event_t *event, uint32_t flags, bool isAllRequired, uin
     uint32_t matched = (uint32_t)setFlags & flags;
     bool isMet       = (matched != 0U);
 
-    // When all flags are required, a timeout can still leave some of them set
+    // On timeout with isAllRequired, a subset of requested bits may still be set
     if (isAllRequired)
     {
         isMet = (matched == flags);

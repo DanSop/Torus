@@ -1,5 +1,5 @@
 /// @file
-/// @brief Implements the formatting, the level filtering and the queue of log lines
+/// @brief Non-blocking slot-queued logger implementation
 
 // Own header
 #include "Srv_Log.h"
@@ -18,9 +18,8 @@
 #include <strings.h>
 
 #define MS_PER_SECOND 1000U
-#define LINE_END_SIZE 2U // One byte for the newline and one for the terminator
+#define LINE_END_SIZE 2U // '\n' + '\0'
 
-// The ANSI colour codes for the level in a log line. Without colours they are empty
 #if CFG_LOG_COLOR_ENABLE
 #define COLOR_RED    "\x1b[31m"
 #define COLOR_YELLOW "\x1b[33m"
@@ -39,7 +38,7 @@ typedef struct LogSlot
 {
     char line[CFG_LOG_LINE_SIZE];
     size_t length;
-    bool isReady; // The line is complete. It is only read and written in a critical section
+    bool isReady; // Committed by producer; accessed under critical section
 } LogSlot_t;
 
 // ---- Private variables ----
@@ -51,7 +50,6 @@ static const char *const g_levelNames[SRV_LOG_LEVEL_COUNT] = {
     [SRV_LOG_LEVEL_DEBUG] = "debug",
 };
 
-// The level as it is printed in a log line
 static const char *const g_levelLabels[SRV_LOG_LEVEL_COUNT] = {
     [SRV_LOG_LEVEL_ERROR] = "ERROR",
     [SRV_LOG_LEVEL_WARN]  = "WARN",
@@ -67,10 +65,10 @@ static const char *const g_levelColors[SRV_LOG_LEVEL_COUNT] = {
 };
 
 static Srv_Log_Sink_t g_sink;
-static Srv_Log_Notify_t g_notify; // This is NULL until the queue is started
+static Srv_Log_Notify_t g_notify; // NULL while in synchronous startup mode
 static Srv_Log_Level_t g_level = SRV_LOG_LEVEL_INFO;
 
-// Every task that logs shares the queue. The indexes and the counts only change in a critical section
+// Multi-producer, single-consumer slot ring; indices and counters protected by critical section
 static LogSlot_t g_slots[CFG_LOG_QUEUE_DEPTH];
 static size_t g_writeIndex;
 static size_t g_readIndex;
@@ -79,13 +77,13 @@ static uint32_t g_droppedCount;
 
 // ---- Private functions ----
 
-// Takes the next free slot for the caller, or counts a dropped line and returns NULL when the queue is full
+// Reserve next slot and capture timestamp atomically; returns NULL and increments drop count if full
 static LogSlot_t *ReserveSlot(uint32_t *timeMs)
 {
     LogSlot_t *slot = NULL;
     uint32_t state  = Osal_CriticalEnter();
 
-    // The time is read together with the slot, so that the lines are in the order of their timestamps
+    // Timestamp inside the critical section keeps slot order monotonic
     *timeMs = Osal_TimeMs();
 
     if (g_usedCount < CFG_LOG_QUEUE_DEPTH)
@@ -148,7 +146,7 @@ bool Srv_Log_SendNext(void)
 {
     LogSlot_t *slot = &g_slots[g_readIndex];
 
-    // A line that is still being formatted also holds back the lines after it, which keeps them in order
+    // Head-of-line blocks until ready so output stays strictly ordered by reservation/timestamp
     if (!IsReady(slot)) return false;
 
     g_sink(slot->line, slot->length);
@@ -222,14 +220,14 @@ void Srv_Log_Write(Srv_Log_Level_t level, const char *tag, const char *format, .
         written = vsnprintf(&slot->line[length], sizeof(slot->line) - length, format, arguments);
         va_end(arguments);
 
-        // A reserved slot must always be completed, so a message that cannot be formatted is left empty
+        // Reserved slot must always be committed; ignore formatting errors and emit header only
         if (written > 0)
         {
             length += (size_t)written;
         }
     }
 
-    // A line that did not fit is cut so that there is still room for its ending
+    // Truncate while preserving space for '\n' and '\0'
     if (length > (sizeof(slot->line) - LINE_END_SIZE))
     {
         length = sizeof(slot->line) - LINE_END_SIZE;

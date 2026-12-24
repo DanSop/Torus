@@ -1,5 +1,5 @@
 /// @file
-/// @brief Holds the table of application tasks
+/// @brief Application task registry table
 
 // Own header
 #include "App_TaskRegistry.h"
@@ -29,14 +29,14 @@ typedef const App_Task_Context_t *(*TaskContextFunction_t)(void);
 typedef struct TaskEntry
 {
     const char *name;
-    TaskStepFunction_t init;  // Creates the OS objects and the data of the task. It must not use another task
-    TaskStepFunction_t start; // Creates the task and connects it to its drivers and to the other tasks
+    TaskStepFunction_t init;  // Allocate task-local OS objects; no cross-task calls
+    TaskStepFunction_t start; // Create task and bind drivers/inter-task dependencies
     TaskContextFunction_t context;
 } TaskEntry_t;
 
 // ---- Private variables ----
 
-// The startup task initialises and starts the tasks in the order of this table
+// Startup executes Init() then Start() in table order (console must precede tasks that log)
 static const TaskEntry_t g_tasks[] = {
     {
         .name    = "console",

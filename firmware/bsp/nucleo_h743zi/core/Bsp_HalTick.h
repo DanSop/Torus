@@ -1,11 +1,11 @@
 /// @file
-/// @brief Provides the millisecond tick of the vendor HAL from a timer, because the RTOS uses SysTick
+/// @brief Dedicated hardware timer timebase for ST HAL (leaves SysTick to FreeRTOS)
 
 #ifndef BSP_HAL_TICK_H_
 #define BSP_HAL_TICK_H_
 
-/// @brief Counts one HAL tick. The tick timer interrupt handler in Bsp_Interrupts.c calls this function
-/// @warning This function runs in interrupt context
+/// @brief Advance HAL tick on timer update IRQ (invoked from Bsp_Interrupts.c)
+/// @warning ISR context only
 void Bsp_HalTick_IrqHandler(void);
 
 #endif // BSP_HAL_TICK_H_

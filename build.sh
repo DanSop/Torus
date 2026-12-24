@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Builds the Torus firmware. Run "./build.sh help" for the commands. All arguments are passed on to make.
+# Torus build wrapper; forwards all arguments to make ("./build.sh help" lists targets).
 
 set -euo pipefail
 cd "$(dirname "$0")"

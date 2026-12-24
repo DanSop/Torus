@@ -1,13 +1,9 @@
 /// @file
-/// @brief Provides log lines with a level and a timestamp. The lines are sent to the sink that the application
-/// registers
+/// @brief Non-blocking, timestamped, level-filtered logger
 ///
-/// A line has the form `[   12.345] INFO  startup: console ready`. It contains the seconds since start, the level,
-/// the tag and the message. The level is printed in colour when CFG_LOG_COLOR_ENABLE is set.
-///
-/// Logging never waits for the output. The line is formatted straight into a queue, and one task takes the lines out
-/// with Srv_Log_SendNext(). A line that finds the queue full is dropped and counted. Any task may log. Interrupt
-/// handlers must not log
+/// Format: `[   12.345] INFO  tag: message` (optional ANSI level colors via CFG_LOG_COLOR_ENABLE).
+/// Producers format directly into a fixed slot queue without blocking; full queues drop and increment
+/// Srv_Log_DroppedCount(). One consumer drains lines via Srv_Log_SendNext(). Task context only (no ISR logging).
 
 #ifndef SRV_LOG_H_
 #define SRV_LOG_H_
@@ -20,7 +16,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/// @brief Defines the severity of a line, with the most severe level first
+/// @brief Log severity (most severe first)
 typedef enum Srv_Log_Level
 {
     SRV_LOG_LEVEL_ERROR,
@@ -30,46 +26,45 @@ typedef enum Srv_Log_Level
     SRV_LOG_LEVEL_COUNT,
 } Srv_Log_Level_t;
 
-/// @brief Function that receives each finished line. The line ends with a newline and a terminator
+/// @brief Output sink invoked with each NUL-terminated line ending in '\n'
 typedef void (*Srv_Log_Sink_t)(const char *line, size_t length);
 
-/// @brief Function that is called after a line has been queued, to wake the task that calls Srv_Log_SendNext()
-/// @warning The function runs in the task that logs, so it must not block
+/// @brief Callback invoked after a slot is committed to wake the consumer task
+/// @warning Runs in the logging task; must not block
 typedef void (*Srv_Log_Notify_t)(void);
 
-/// @brief Sets the sink that receives the lines. Lines that are logged before this call are dropped
-/// @note Until Srv_Log_StartQueue() is called, each line is sent to the sink at once by the code that logs it. This
-/// is meant for the startup, when only one thread of execution logs
+/// @brief Register output sink (lines logged beforehand are dropped)
+/// @note Synchronous pass-through until Srv_Log_StartQueue() is called (for early single-threaded startup)
 void Srv_Log_Init(Srv_Log_Sink_t sink);
 
-/// @brief Leaves the lines in the queue from now on, so that logging no longer waits for the sink
+/// @brief Switch from synchronous startup mode to non-blocking queued mode
 void Srv_Log_StartQueue(Srv_Log_Notify_t notify);
 
-/// @brief Sends the oldest queued line to the sink
-/// @return false if no line was ready
-/// @warning Only one task may call this function
+/// @brief Drain the oldest ready line to the sink
+/// @return false if the head slot is empty or still being formatted
+/// @warning Single consumer task only
 bool Srv_Log_SendNext(void);
 
-/// @brief Returns the number of lines that were dropped because the queue was full
+/// @brief Total lines dropped due to a full queue
 uint32_t Srv_Log_DroppedCount(void);
 
-/// @brief Sets the least severe level that is still printed
+/// @brief Set runtime log level threshold
 void Srv_Log_SetLevel(Srv_Log_Level_t level);
 
-/// @brief Returns the least severe level that is printed
+/// @brief Current runtime log level threshold
 Srv_Log_Level_t Srv_Log_GetLevel(void);
 
-/// @brief Returns the lower-case name of a level, as the `log` command accepts it
+/// @brief Lower-case name for a log level
 const char *Srv_Log_LevelName(Srv_Log_Level_t level);
 
-/// @brief Finds a level by its name, without regard to upper and lower case
-/// @param[out] level Receives the level. It is only written when the function returns true
-/// @return false if no level has that name
+/// @brief Case-insensitive level name lookup
+/// @param[out] level Written only on true return
+/// @return false if unrecognized
 bool Srv_Log_LevelFromName(const char *name, Srv_Log_Level_t *level);
 
-/// @brief Formats and sends one line. Use the SRV_LOG_ macros instead of calling this directly
-/// @param[in] tag The short name of the module that logs
-/// @param[in] format The printf format string, without a line ending
+/// @brief Format and enqueue one log line (prefer SRV_LOG_* macros)
+/// @param[in] tag Short module tag
+/// @param[in] format printf format string (trailing '\n' is appended automatically)
 void Srv_Log_Write(Srv_Log_Level_t level, const char *tag, const char *format, ...)
     __attribute__((format(printf, 3, 4)));
 

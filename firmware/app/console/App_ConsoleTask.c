@@ -1,5 +1,5 @@
 /// @file
-/// @brief Implements the console task and the terminal output that the command line and the log share
+/// @brief Console task and single-writer serial terminal implementation
 
 // Own header
 #include "App_ConsoleTask.h"
@@ -36,26 +36,20 @@
 
 // ---- Private variables ----
 
-// Only the console task and its Init and Start functions write the context
 static App_Task_Context_t g_context;
-
-// The kernel uses the stack while the task runs
 static Osal_Stack_t g_stack[CFG_TASK_CONSOLE_STACK_WORDS];
 
-// This semaphore wakes the console task. The UART interrupt gives it when received bytes are waiting, and the log
-// gives it when a line is waiting
+// Signaled by UART RX ISR and Srv_Log producer notify callback
 static Osal_Sem_t g_wakeSem;
 
-// The prompt shows the version name of the firmware. It is written once, in the EarlyInit function
 static char g_prompt[PROMPT_SIZE];
 
-// This is false until the console task runs. Until then only the startup code writes the terminal, by polling the
-// UART. After that only the console task writes it, so the terminal needs no lock
+// False until Run() begins (early startup uses polled UART; once running, this task is sole UART writer)
 static bool g_isTaskRunning;
 
 // ---- Private functions ----
 
-// This function runs in interrupt context
+// ISR context
 static void OnRxData(void)
 {
     Osal_SemGiveFromIsr(&g_wakeSem);
@@ -66,7 +60,7 @@ static void OnLogQueued(void)
     Osal_SemGive(&g_wakeSem);
 }
 
-// Sends the bytes unchanged. The console task waits here whenever the transmit buffer is full
+// Polled TX before task startup; interrupt-driven TX with backpressure retry once running
 static void WriteRaw(const char *data, size_t length)
 {
     size_t sent = 0U;
@@ -88,7 +82,7 @@ static void WriteRaw(const char *data, size_t length)
     }
 }
 
-// Sends text to the terminal. Each `\n` is sent as a carriage return followed by a line feed
+// Write text with LF -> CRLF translation
 static void WriteText(const char *data, size_t length)
 {
     size_t start = 0U;
@@ -117,7 +111,7 @@ static void HandleByte(char value)
 
     if (!Srv_Cli_Input(value)) return;
 
-    // Log lines wait in their queue while the command runs, so they cannot appear inside its output
+    // Queued log lines stay buffered during execution so they never interleave with command output
     status = Srv_Cli_Execute();
     if (status != SRV_CLI_STATUS_OK)
     {
@@ -142,18 +136,18 @@ static void Run(void *argument)
     g_context.state = APP_TASK_STATE_RUNNING;
     g_isTaskRunning = true;
 
-    // The log lines of the startup are shown above the first prompt
+    // Flush startup logs above the initial prompt
     while (Srv_Log_SendNext())
     {
     }
     Srv_Cli_Start();
 
-    // The bytes are handled before the first wait, because no semaphore was given for bytes that arrived earlier
+    // Drain before first wait to pick up RX bytes that arrived before OnRxData() was registered
     for (;;)
     {
         App_Task_MarkActive(&g_context);
 
-        // The received bytes are checked after every log line, so that the terminal reacts even when tasks log a lot
+        // Interleave RX handling with each log line so the CLI stays responsive under heavy logging
         do
         {
             HandleReceivedBytes();
@@ -208,7 +202,7 @@ bool App_ConsoleTask_Start(void)
 
     if (!Osal_TaskCreate(&def, NULL)) return false;
 
-    // Other tasks are created after this one, so from here on more than one task can log
+    // Subsequent tasks in the registry may log concurrently; switch logger to queued mode now
     Srv_Log_StartQueue(OnLogQueued);
 
     g_context.state = APP_TASK_STATE_START_DONE;

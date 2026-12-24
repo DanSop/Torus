@@ -1,5 +1,5 @@
 /// @file
-/// @brief Implements the clock setup, the reset and the fault stop for the NUCLEO-H743ZI
+/// @brief NUCLEO-H743ZI MCU init (400 MHz PLL1, I-Cache, reset reason, reset, fatal halt)
 
 // Own header
 #include "Bsp_Mcu.h"
@@ -18,8 +18,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// PLL1 runs from the 8 MHz HSE. The reference is 8 / 4 = 2 MHz, the VCO is 2 x 400 = 800 MHz and the CPU clock is
-// 800 / 2 = 400 MHz
+// PLL1: 8 MHz HSE / 4 = 2 MHz ref -> x400 = 800 MHz VCO -> /2 = 400 MHz SYSCLK
 #define PLL_INPUT_DIVIDER  4U
 #define PLL_MULTIPLIER     400U
 #define PLL_OUTPUT_P       2U
@@ -27,21 +26,20 @@
 #define PLL_OUTPUT_R       2U
 #define PLL_FRACTIONAL_OFF 0U
 
-#define VOLTAGE_TIMEOUT_MS 100U // The core voltage normally settles in well under a millisecond
+#define VOLTAGE_TIMEOUT_MS 100U // Typical VOSRDY settle time is < 1 ms
 
 // ---- Private variables ----
 
-// The cause of the last reset. It is read once, in the Init function
 static const char *g_resetReason = "unknown";
 
 // ---- Private functions ----
 
-// Reads the cause of the last reset and clears the reset flags, so that the next reset shows only its own cause
+// Capture reset cause once at boot and clear RCC reset flags for the next boot
 static const char *ReadResetReason(void)
 {
     const char *reason = "unknown";
 
-    // A power-on reset also sets the brown-out and pin flags, and every reset sets the pin flag
+    // Order matters: POR also sets BOR/PIN, and all resets set PINRST
     if (__HAL_RCC_GET_FLAG(RCC_FLAG_PORRST) != 0U)
     {
         reason = "power-on";
@@ -76,7 +74,7 @@ static const char *ReadResetReason(void)
     return reason;
 }
 
-// Selects the highest core voltage that is available without overdrive, which 400 MHz needs, and waits for it
+// Select VOS1 (required for 400 MHz without overdrive) and wait for VOSRDY with timeout
 static bool VoltageInit(void)
 {
     uint32_t startMs = 0U;
@@ -92,7 +90,7 @@ static bool VoltageInit(void)
     return true;
 }
 
-// Sets the CPU clock to 400 MHz, the bus clock to 200 MHz and every peripheral bus to 100 MHz
+// Configure SYSCLK = 400 MHz, HCLK = 200 MHz, APB1..4 = 100 MHz
 static bool ClockInit(void)
 {
     RCC_OscInitTypeDef oscillator = {0};
@@ -102,7 +100,7 @@ static bool ClockInit(void)
 
     if (!VoltageInit()) return false;
 
-    // The ST-LINK supplies a ready-made clock, so the HSE oscillator is bypassed
+    // HSE bypass: 8 MHz MCO supplied by ST-LINK
     oscillator.OscillatorType = RCC_OSCILLATORTYPE_HSE;
     oscillator.HSEState       = RCC_HSE_BYPASS;
     oscillator.PLL.PLLState   = RCC_PLL_ON;
@@ -128,7 +126,7 @@ static bool ClockInit(void)
     clocks.APB2CLKDivider = RCC_APB2_DIV2;
     clocks.APB4CLKDivider = RCC_APB4_DIV2;
 
-    // Four wait states are enough for a 200 MHz bus clock on every silicon revision
+    // 4 wait states cover 200 MHz AXI/HCLK across STM32H7 silicon revisions
     return HAL_RCC_ClockConfig(&clocks, FLASH_LATENCY_4) == HAL_OK;
 }
 
@@ -140,6 +138,7 @@ bool Bsp_Mcu_Init(void)
 
     if (HAL_Init() != HAL_OK) return false;
 
+    // D-Cache stays off until MPU regions are configured for DMA buffers
     SCB_EnableICache();
 
     if (!ClockInit()) return false;

@@ -1,8 +1,7 @@
 /// @file
-/// @brief Declares every interrupt handler of the board and the function that sets the interrupt priorities
+/// @brief Board NVIC setup and vector handler declarations
 ///
-/// The vector table in the vendor startup file refers to the handlers by name. The SVC, PendSV and SysTick handlers
-/// are not declared here, because the RTOS kernel provides them
+/// SVC_Handler, PendSV_Handler, and SysTick_Handler are provided by FreeRTOS via FreeRTOSConfig.h.
 
 #ifndef BSP_INTERRUPTS_H_
 #define BSP_INTERRUPTS_H_
@@ -10,29 +9,20 @@
 // Board wiring
 #include "Bsp_Board.h"
 
-/// @brief Sets the priority of every driver interrupt and enables it in the interrupt controller
-/// @note A driver still has to enable the interrupt sources of its own peripheral
+/// @brief Configure NVIC priorities and enable driver IRQs (peripheral-level IT enables remain in each driver)
 void Bsp_Interrupts_Init(void);
 
-/// @brief Handles the non-maskable interrupt by halting the firmware
+/// @brief Fault vector handlers (all trap into Bsp_Mcu_Halt())
 void NMI_Handler(void);
-
-/// @brief Handles a hard fault by halting the firmware
 void HardFault_Handler(void);
-
-/// @brief Handles a memory management fault by halting the firmware
 void MemManage_Handler(void);
-
-/// @brief Handles a bus fault by halting the firmware
 void BusFault_Handler(void);
-
-/// @brief Handles a usage fault by halting the firmware
 void UsageFault_Handler(void);
 
-/// @brief Handles the console UART interrupt
+/// @brief Console USART ISR dispatcher
 void BSP_BOARD_CONSOLE_IRQ_HANDLER(void);
 
-/// @brief Handles the HAL tick timer interrupt, which occurs once every millisecond
+/// @brief 1 ms HAL tick timer ISR dispatcher
 void BSP_BOARD_TICK_IRQ_HANDLER(void);
 
 #endif // BSP_INTERRUPTS_H_

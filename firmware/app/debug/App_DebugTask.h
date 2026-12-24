@@ -1,7 +1,5 @@
 /// @file
-/// @brief Implements the debug task, which runs code that is only needed for debugging
-///
-/// The task is part of the build when CFG_DEBUG_TASK_ENABLE is set
+/// @brief Optional periodic debug task (included when CFG_DEBUG_TASK_ENABLE == 1)
 
 #ifndef APP_DEBUG_TASK_H_
 #define APP_DEBUG_TASK_H_
@@ -12,15 +10,14 @@
 // Standard library
 #include <stdbool.h>
 
-/// @brief Initialises the debug task
-/// @return false if the task could not be initialised
+/// @brief Initialize debug task state
 bool App_DebugTask_Init(void);
 
-/// @brief Creates the debug task
-/// @return false if the kernel rejected the task
+/// @brief Create debug task
+/// @return false on kernel error
 bool App_DebugTask_Start(void);
 
-/// @brief Returns the context of the debug task, for reading its state and its telemetry
+/// @brief Read-only debug task context
 const App_Task_Context_t *App_DebugTask_Context(void);
 
 #endif // APP_DEBUG_TASK_H_

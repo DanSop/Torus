@@ -1,5 +1,5 @@
 /// @file
-/// @brief Implements the system calls of the C library, all of which fail
+/// @brief Newlib syscall stubs (all fail with ENOMEM / EBADF)
 
 // Own header
 #include "Bsp_Syscalls.h"

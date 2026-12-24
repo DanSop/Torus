@@ -1,5 +1,5 @@
 /// @file
-/// @brief Provides the HAL millisecond tick from a timer, because the RTOS uses SysTick
+/// @brief TIM6-backed 1 ms ST HAL tick override (SysTick is reserved for FreeRTOS)
 
 // Own header
 #include "Bsp_HalTick.h"
@@ -18,7 +18,7 @@
 #define TICK_COUNTER_HZ 1000000U
 #define TICK_RATE_HZ    1000U
 
-// A timer runs at a multiple of its bus clock, but never faster than HCLK. The TIMPRE bit selects the multiple
+// STM32H7 timer clock = PCLK1 * (TIMPRE ? 4 : 2), capped at HCLK
 #define TIMER_CLOCK_FACTOR_TIMPRE_OFF 2U
 #define TIMER_CLOCK_FACTOR_TIMPRE_ON  4U
 
@@ -46,7 +46,7 @@ static uint32_t TimerClockHz(void)
 
 HAL_StatusTypeDef HAL_InitTick(uint32_t tickPriority)
 {
-    // This replaces the weak SysTick version in the HAL, which calls it from HAL_Init() and after each clock change
+    // Overrides weak SysTick HAL_InitTick(); called by HAL_Init() and HAL_RCC_ClockConfig()
     uint32_t timerClockHz = TimerClockHz();
 
     if (tickPriority >= (1UL << __NVIC_PRIO_BITS)) return HAL_ERROR;
@@ -56,7 +56,7 @@ HAL_StatusTypeDef HAL_InitTick(uint32_t tickPriority)
     LL_TIM_DisableCounter(BSP_BOARD_TICK_TIMER);
     LL_TIM_SetPrescaler(BSP_BOARD_TICK_TIMER, (timerClockHz / TICK_COUNTER_HZ) - 1U);
     LL_TIM_SetAutoReload(BSP_BOARD_TICK_TIMER, (TICK_COUNTER_HZ / TICK_RATE_HZ) - 1U);
-    // The timer only loads the new prescaler on an update event
+    // Force update event to latch prescaler immediately, then clear the resulting UIF
     LL_TIM_GenerateEvent_UPDATE(BSP_BOARD_TICK_TIMER);
     LL_TIM_ClearFlag_UPDATE(BSP_BOARD_TICK_TIMER);
     LL_TIM_EnableIT_UPDATE(BSP_BOARD_TICK_TIMER);
@@ -71,7 +71,7 @@ HAL_StatusTypeDef HAL_InitTick(uint32_t tickPriority)
 
 void HAL_SuspendTick(void)
 {
-    // This replaces the weak version in the HAL, which would stop SysTick and with it the RTOS
+    // Overrides weak SysTick HAL_SuspendTick() so HAL never disables FreeRTOS's SysTick
     LL_TIM_DisableIT_UPDATE(BSP_BOARD_TICK_TIMER);
 }
 

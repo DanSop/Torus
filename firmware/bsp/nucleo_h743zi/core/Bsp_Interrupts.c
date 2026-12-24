@@ -1,8 +1,5 @@
 /// @file
-/// @brief Holds every interrupt handler of the board and the priority of every driver interrupt
-///
-/// Each handler only passes the interrupt on to the module that owns it, so this file shows the whole interrupt map
-/// of the firmware
+/// @brief Central NVIC priority table and interrupt vector dispatchers
 
 // Own header
 #include "Bsp_Interrupts.h"
@@ -27,12 +24,12 @@
 typedef struct IrqConfig
 {
     IRQn_Type irq;
-    uint32_t priority; // Priority 0 is the most urgent
+    uint32_t priority; // 0 = highest preemption priority
 } IrqConfig_t;
 
 // ---- Private variables ----
 
-// The HAL tick timer is not in this table, because the HAL sets its priority when it starts the tick
+// HAL tick timer IRQ is configured inside HAL_InitTick()
 static const IrqConfig_t g_irqConfigs[] = {
     {BSP_BOARD_CONSOLE_IRQ, BSP_BOARD_CONSOLE_IRQ_PRIORITY},
 };

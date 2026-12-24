@@ -1,5 +1,5 @@
 /// @file
-/// @brief Implements the command lookup, the argument splitting and the built-in help command
+/// @brief CLI dispatch, in-place argument tokenization, and built-in help command
 
 // Own header
 #include "Srv_Cli.h"
@@ -38,7 +38,7 @@ static const Srv_Cli_Command_t *FindCommand(const char *name)
     return NULL;
 }
 
-// Returns the names that are offered for Tab completion. The built-in help command comes first
+// Tab-completion candidate source (index 0 is built-in "help")
 static const char *CandidateName(size_t index)
 {
     if (index == 0U) return HELP_COMMAND;
@@ -47,7 +47,7 @@ static const char *CandidateName(size_t index)
     return g_commands[index - 1U].name;
 }
 
-// Splits the line into words in place. Double quotes keep spaces inside one word
+// Tokenize line in place; double quotes preserve spaces within a token
 static bool SplitWords(char *line, char *argv[], int *argc)
 {
     char *cursor = line;
@@ -205,7 +205,7 @@ void Srv_Cli_Printf(const char *format, ...)
 
     if (written <= 0) return;
 
-    // The text that did not fit has already been cut by vsnprintf
+    // Clamp length when vsnprintf truncates
     length = (size_t)written;
     if (length >= sizeof(text))
     {

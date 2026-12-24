@@ -1,5 +1,5 @@
 /// @file
-/// @brief Implements the helpers for the task context
+/// @brief Task telemetry helpers
 
 // Own header
 #include "App_Task.h"

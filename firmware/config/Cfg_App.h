@@ -1,24 +1,22 @@
 /// @file
-/// @brief Holds the build configuration that every module shares: the feature switches and the project-wide
-/// constants
+/// @brief Project-wide feature switches and sizing constants
 ///
-/// Each switch is 0 or 1 and is tested with #if. A misspelt switch therefore produces a -Wundef warning and is not
-/// silently treated as off
+/// Feature switches are 0 or 1 and tested with #if so typos fail under -Wundef.
 
 #ifndef CFG_APP_H_
 #define CFG_APP_H_
 
-#define CFG_LOG_DEBUG_ENABLE  1 ///< Setting this to 0 removes every SRV_LOG_DEBUG() call from the build
-#define CFG_LOG_COLOR_ENABLE  1 ///< Setting this to 0 removes the colour codes from the log lines
-#define CFG_DEBUG_TASK_ENABLE 1 ///< Setting this to 0 removes the debug task from the build
+#define CFG_LOG_DEBUG_ENABLE  1 ///< 0 strips SRV_LOG_DEBUG() calls at compile time
+#define CFG_LOG_COLOR_ENABLE  1 ///< 0 disables ANSI level colors in log output
+#define CFG_DEBUG_TASK_ENABLE 1 ///< 0 omits the debug task from the build
 
-#define CFG_LOG_LINE_SIZE   160U ///< The longest log line in bytes. Longer lines are cut
-#define CFG_LOG_QUEUE_DEPTH 16U  ///< The number of log lines that can wait for the terminal
+#define CFG_LOG_LINE_SIZE   160U ///< Max log line length in bytes (longer lines truncate)
+#define CFG_LOG_QUEUE_DEPTH 16U  ///< Queued log line capacity
 
-#define CFG_CLI_LINE_SIZE     128U ///< The longest command line in bytes, including the terminator
-#define CFG_CLI_HISTORY_DEPTH 8U   ///< The number of command lines that are remembered for the up and down keys
-#define CFG_CLI_ARGS_MAX      8U   ///< The largest number of words in one command line, including the command name
-#define CFG_CLI_OUTPUT_SIZE   160U ///< The longest text in bytes that one Srv_Cli_Printf() call can produce
+#define CFG_CLI_LINE_SIZE     128U ///< Max input line buffer in bytes, including NUL
+#define CFG_CLI_HISTORY_DEPTH 8U   ///< Command history ring depth
+#define CFG_CLI_ARGS_MAX      8U   ///< Max tokens per command line, including command name
+#define CFG_CLI_OUTPUT_SIZE   160U ///< Max formatted output per Srv_Cli_Printf() call in bytes
 
 #define CFG_HEARTBEAT_PERIOD_MS 1000U
 #define CFG_DEBUG_PERIOD_MS     5000U

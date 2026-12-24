@@ -1,5 +1,5 @@
 /// @file
-/// @brief Holds the version information that the build passes in
+/// @brief Build-time version metadata populated via Makefile -DVERSION_* defines
 
 // Own header
 #include "Srv_Version.h"
@@ -9,7 +9,6 @@
 
 // ---- Private variables ----
 
-// The build passes in the VERSION_ values, which come from the VERSION file and the git state
 static const Srv_Version_Info_t g_version = {
     .major      = VERSION_MAJOR,
     .minor      = VERSION_MINOR,

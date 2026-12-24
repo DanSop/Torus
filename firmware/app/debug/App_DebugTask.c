@@ -1,5 +1,5 @@
 /// @file
-/// @brief Implements the debug task
+/// @brief Periodic debug log generator task
 
 // Own header
 #include "App_DebugTask.h"
@@ -25,10 +25,7 @@
 
 // ---- Private variables ----
 
-// Only the debug task and its Init and Start functions write the context
 static App_Task_Context_t g_context;
-
-// The kernel uses the stack while the task runs
 static Osal_Stack_t g_stack[CFG_TASK_DEBUG_STACK_WORDS];
 
 // ---- Private functions ----

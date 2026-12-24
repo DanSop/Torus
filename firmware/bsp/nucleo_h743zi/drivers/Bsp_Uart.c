@@ -1,5 +1,5 @@
 /// @file
-/// @brief Implements the console UART driver with the vendor LL functions and two ring buffers
+/// @brief STM32H7 LL console UART driver backed by SPSC RX/TX ring buffers
 
 // Own header
 #include "Bsp_Uart.h"
@@ -19,7 +19,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-// NOTE: The ring buffer needs sizes that are a power of two
+// Must be powers of two for Util_RingBuffer
 #define RX_BUFFER_SIZE 256U
 #define TX_BUFFER_SIZE 2048U
 
@@ -28,30 +28,29 @@
 static uint8_t g_rxStorage[RX_BUFFER_SIZE];
 static uint8_t g_txStorage[TX_BUFFER_SIZE];
 
-// These are shared with the interrupt handler, which fills the receive ring and drains the transmit ring
+// Shared between task context and USART ISR
 static Util_RingBuffer_t g_rxRing;
 static Util_RingBuffer_t g_txRing;
-static volatile uint32_t g_rxDroppedBytes; // A growing value means that the reader is too slow
+static volatile uint32_t g_rxDroppedBytes; // Incremented on ORE or RX ring overflow
 static volatile Bsp_Uart_RxCallback_t g_rxCallback;
 
 // ---- Public functions ----
 
 void Bsp_Uart_IrqHandler(void)
 {
-    // The callback is read once, so that the check and the call below use the same value
+    // Snapshot once so NULL check and call see the same pointer
     Bsp_Uart_RxCallback_t callback = g_rxCallback;
     bool hasNewData                = false;
     uint8_t value                  = 0U;
 
-    // An overrun keeps the interrupt pending until its flag is cleared
+    // ORE keeps the interrupt pending until cleared
     if (LL_USART_IsActiveFlag_ORE(BSP_BOARD_CONSOLE_USART) != 0U)
     {
         LL_USART_ClearFlag_ORE(BSP_BOARD_CONSOLE_USART);
         g_rxDroppedBytes++;
     }
 
-    // The framing and noise flags stay set until they are cleared. The bytes are kept, because the command line shows
-    // what it received
+    // Clear latched framing/noise flags; keep received byte visible on console
     LL_USART_ClearFlag_FE(BSP_BOARD_CONSOLE_USART);
     LL_USART_ClearFlag_NE(BSP_BOARD_CONSOLE_USART);
 

@@ -1,5 +1,5 @@
 /// @file
-/// @brief Controls the board LEDs, which are named by what they indicate
+/// @brief Board LED interface (logical IDs mapped per board in Bsp_Board.h)
 
 #ifndef BSP_LED_H_
 #define BSP_LED_H_
@@ -7,7 +7,7 @@
 // Standard library
 #include <stdbool.h>
 
-/// @brief Identifies every LED that the firmware drives
+/// @brief Logical LED identifiers
 typedef enum Bsp_Led_Id
 {
     BSP_LED_HEARTBEAT,
@@ -15,14 +15,13 @@ typedef enum Bsp_Led_Id
     BSP_LED_COUNT,
 } Bsp_Led_Id_t;
 
-/// @brief Configures the LED pins as outputs and turns all LEDs off
-/// @note This function may be called more than once
+/// @brief Configure LED GPIOs as push-pull outputs, initially off (idempotent)
 void Bsp_Led_Init(void);
 
-/// @brief Turns one LED on or off
+/// @brief Drive an LED on or off
 void Bsp_Led_Set(Bsp_Led_Id_t led, bool isOn);
 
-/// @brief Toggles one LED
+/// @brief Toggle an LED
 void Bsp_Led_Toggle(Bsp_Led_Id_t led);
 
 #endif // BSP_LED_H_

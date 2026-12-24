@@ -1,10 +1,8 @@
 /// @file
-/// @brief Defines the priority and the stack size of every task, so that the whole system is sized in one place
+/// @brief Task priorities and stack sizes (4-byte words)
 ///
-/// A task with a higher priority number runs first, and the highest usable priority is OSAL_PRIORITY_MAX. Stack
-/// sizes are given in words of 4 bytes. The `tasks` console command shows how much of each stack has never been
-/// used. Check that value before changing a stack size. The startup task must have the highest priority of the
-/// tasks in this file, because the other tasks must not run before it has finished
+/// Priorities range from 0 to OSAL_PRIORITY_MAX. CFG_TASK_STARTUP_PRIORITY must outrank all other application tasks
+/// so none run before InitAll()/StartAll() finish. Check stack headroom via the `tasks` CLI command before shrinking.
 
 #ifndef CFG_TASKS_H_
 #define CFG_TASKS_H_

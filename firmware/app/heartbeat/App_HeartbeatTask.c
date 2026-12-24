@@ -1,5 +1,5 @@
 /// @file
-/// @brief Implements the heartbeat task
+/// @brief Heartbeat LED task implementation
 
 // Own header
 #include "App_HeartbeatTask.h"
@@ -23,10 +23,7 @@
 
 // ---- Private variables ----
 
-// Only the heartbeat task and its Init and Start functions write the context
 static App_Task_Context_t g_context;
-
-// The kernel uses the stack while the task runs
 static Osal_Stack_t g_stack[CFG_TASK_HEARTBEAT_STACK_WORDS];
 
 // ---- Private functions ----

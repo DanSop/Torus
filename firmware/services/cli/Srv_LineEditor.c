@@ -1,5 +1,5 @@
 /// @file
-/// @brief Implements the line editor: key decoding, line editing, history and completion
+/// @brief VT100/ANSI line editor implementation (key decoding, editing, history, tab completion)
 
 // Own header
 #include "Srv_LineEditor.h"
@@ -29,7 +29,7 @@
 #define PRINTABLE_FIRST ' '
 #define PRINTABLE_LAST  '~'
 
-// These are the numbers in the "ESC [ <number> ~" sequences that terminals send for the editing keys
+// Numeric parameters in "ESC [ <n> ~" sequences
 #define CSI_HOME       1U
 #define CSI_DELETE     3U
 #define CSI_END        4U
@@ -45,9 +45,9 @@
 
 typedef enum EscapeState
 {
-    ESCAPE_NONE = 0, // This value is zero so that the zero-initialised g_escapeState starts in this state
-    ESCAPE_STARTED,  // ESC has been received
-    ESCAPE_SEQUENCE, // ESC [ or ESC O has been received and bytes are collected until the final byte
+    ESCAPE_NONE = 0, // Zero-initialized default
+    ESCAPE_STARTED,  // Saw ESC
+    ESCAPE_SEQUENCE, // Saw ESC [ or ESC O; collecting parameter/final bytes
 } EscapeState_t;
 
 // ---- Private variables ----
@@ -56,23 +56,23 @@ static const char *g_prompt;
 static Srv_LineEditor_Write_t g_write;
 static Srv_LineEditor_Candidate_t g_candidate;
 
-// These variables hold the line that is being edited
+// Active edit buffer
 static char g_line[CFG_CLI_LINE_SIZE];
 static size_t g_length;
 static size_t g_cursor;
 static bool g_isActive;
 
-// These variables hold the decoding state of multi-byte keys
+// Escape-sequence and CRLF decoder state
 static EscapeState_t g_escapeState;
 static uint32_t g_escapeNumber;
 static bool g_wasCarriageReturn;
 
-// These variables hold the history ring. The newest line is at g_historyNewest
+// Circular history buffer (g_historyNewest indexes latest entry)
 static char g_history[CFG_CLI_HISTORY_DEPTH][CFG_CLI_LINE_SIZE];
 static size_t g_historyCount;
 static size_t g_historyNewest;
-static size_t g_historyOffset; // This is 0 while a new line is edited and n while the nth newest entry is shown
-static char g_draft[CFG_CLI_LINE_SIZE]; // The unfinished line, which is kept while history entries are shown
+static size_t g_historyOffset;          // 0 = active draft, 1..g_historyCount = older entries
+static char g_draft[CFG_CLI_LINE_SIZE]; // Saved unsent line while browsing history
 
 // ---- Private functions ----
 
@@ -81,7 +81,7 @@ static void WriteText(const char *text)
     g_write(text, strlen(text));
 }
 
-// Redraws the whole line and puts the terminal cursor where the editing cursor is
+// Redraw prompt and line, then position terminal cursor at g_cursor
 static void Refresh(void)
 {
     char moveText[MOVE_TEXT_SIZE];
@@ -130,7 +130,7 @@ static void InsertChar(char value)
     g_length++;
     g_cursor++;
 
-    // When a character is typed at the end of the line, only that character needs to be echoed
+    // Fast path: append at end of line without full redraw
     if (g_cursor == g_length)
     {
         g_write(&value, 1U);
@@ -203,7 +203,7 @@ static const char *HistoryEntry(size_t offset)
     return g_history[index];
 }
 
-// This function expects g_line to be terminated
+// Requires NUL-terminated g_line; skips empty lines and consecutive duplicates
 static void HistoryAdd(void)
 {
     if (g_length == 0U) return;
@@ -289,7 +289,7 @@ static void ListMatches(void)
     WriteText("\n");
 }
 
-// Completes the first word as far as the candidates agree. It lists the candidates when they no longer agree
+// Complete first word to longest common prefix, or list matches when ambiguous
 static void Complete(void)
 {
     const char *name       = NULL;
@@ -297,7 +297,7 @@ static void Complete(void)
     size_t matchCount      = 0U;
     size_t commonLength    = 0U;
 
-    // Completion only applies to the first word, and only when the cursor is at its end
+    // Only complete first word with cursor at end
     if ((g_candidate == NULL) || (g_cursor != g_length) || (memchr(g_line, ' ', g_length) != NULL))
     {
         WriteText(TEXT_BELL);
@@ -326,7 +326,7 @@ static void Complete(void)
         return;
     }
 
-    // The typed letters are replaced as well, so that the word gets the spelling of the candidate
+    // Overwrite typed prefix to normalize casing to candidate spelling
     if (((commonLength > g_length) || (matchCount == 1U)) && (commonLength < sizeof(g_line)))
     {
         memcpy(g_line, firstMatch, commonLength);
@@ -387,7 +387,7 @@ static void HandleSequenceEnd(char finalByte)
     }
 }
 
-// Returns true when the byte belonged to an escape sequence and needs no further handling
+// Returns true if byte was consumed by an escape sequence
 static bool HandleEscape(char value)
 {
     switch (g_escapeState)
@@ -404,7 +404,7 @@ static bool HandleEscape(char value)
             }
             else if (value == ';')
             {
-                // A modifier follows, as in Ctrl-Right. The key itself is still identified by the final byte
+                // Ignore CSI modifier parameter (e.g. Ctrl+Arrow); key is still identified by final byte
                 g_escapeNumber = 0U;
             }
             else
@@ -468,7 +468,7 @@ bool Srv_LineEditor_Input(char value)
             return AcceptLine();
 
         case KEY_LF:
-            // A terminal that sends CR LF for Enter must not produce a second, empty line
+            // Swallow LF immediately following CR so CRLF submits once
             if (wasCarriageReturn) return false;
 
             return AcceptLine();

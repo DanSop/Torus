@@ -1,8 +1,7 @@
 /// @file
-/// @brief Drives the console UART. The driver is interrupt-driven and buffers data in both directions
+/// @brief Interrupt-driven, ring-buffered console UART driver (RTOS-agnostic)
 ///
-/// The driver does not depend on the RTOS. A task that needs to sleep until data arrives registers a callback and
-/// signals itself from that callback
+/// Tasks blocking on RX register an ISR callback via Bsp_Uart_SetRxCallback() to signal themselves.
 
 #ifndef BSP_UART_H_
 #define BSP_UART_H_
@@ -12,34 +11,33 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/// @brief Callback that is called when received bytes are waiting for Bsp_Uart_Read()
-/// @warning The callback runs in interrupt context
+/// @brief RX notification callback invoked when bytes enter the RX ring
+/// @warning Runs in ISR context
 typedef void (*Bsp_Uart_RxCallback_t)(void);
 
-/// @brief Configures the pins and the UART and enables its receive interrupt source
-/// @return false if the driver could not be set up
+/// @brief Initialize rings, GPIO alternate functions, USART 8N1 config, and RXNE interrupt
+/// @return false on ring buffer init failure
 bool Bsp_Uart_Init(void);
 
-/// @brief Moves a received byte into the receive buffer and the next byte to send out of the transmit buffer
-/// @warning This function runs in interrupt context. Only the UART interrupt handler of the board calls it
+/// @brief USART ISR handler (RXNE/TXE ring transfer and ORE/FE/NE handling)
+/// @warning Called exclusively from the board's USART vector in Bsp_Interrupts.c
 void Bsp_Uart_IrqHandler(void);
 
-/// @brief Sets the function that is called after bytes have been received. Passing NULL removes the callback
+/// @brief Register or clear (NULL) the RX ISR callback
 void Bsp_Uart_SetRxCallback(Bsp_Uart_RxCallback_t callback);
 
-/// @brief Queues bytes for transmission without blocking
-/// @return The number of bytes queued. This is less than length when the transmit buffer is full
-/// @warning Only one writer may call this function at a time. The callers must serialise their access
+/// @brief Non-blocking enqueue into the TX ring buffer
+/// @return Bytes queued (may be < length if TX ring is full)
+/// @warning Single writer only; callers must serialize access
 size_t Bsp_Uart_Write(const uint8_t *data, size_t length);
 
-/// @brief Sends bytes by polling the UART, without the transmit buffer and without the transmit interrupt
-/// @warning Use this function only while nothing is queued with Bsp_Uart_Write(), for example before the
-/// scheduler runs. It blocks until the last byte has been handed to the UART
+/// @brief Synchronous polled TX bypassing the TX ring and TXE interrupt
+/// @warning Use only when Bsp_Uart_Write() is inactive (e.g., pre-scheduler startup or fatal drain)
 void Bsp_Uart_WritePolled(const uint8_t *data, size_t length);
 
-/// @brief Takes received bytes out of the receive buffer
-/// @return The number of bytes copied to data, or 0 when no bytes are waiting
-/// @warning Only one reader may call this function at a time
+/// @brief Non-blocking read from the RX ring buffer
+/// @return Bytes copied (0 if empty)
+/// @warning Single reader only
 size_t Bsp_Uart_Read(uint8_t *data, size_t maxLength);
 
 #endif // BSP_UART_H_

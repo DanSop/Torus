@@ -1,9 +1,7 @@
 /// @file
-/// @brief Configures the vendor HAL: the modules that are built and the clock values of the board
+/// @brief STM32H7 HAL module selection and board oscillator frequencies
 ///
-/// The HAL includes this file by name. When a module is enabled here, its source file must also be added to
-/// Bsp_Board.mk. The flash module is the exception. It is enabled only for its header, which the clock setup of
-/// the HAL needs to set the flash wait states
+/// Enabled modules require matching sources in Bsp_Board.mk (except FLASH, included header-only for wait-state macros).
 
 #ifndef STM32H7XX_HAL_CONF_H_
 #define STM32H7XX_HAL_CONF_H_
@@ -15,17 +13,17 @@
 #define HAL_PWR_MODULE_ENABLED
 #define HAL_RCC_MODULE_ENABLED
 
-#define HSE_VALUE            8000000UL ///< The 8 MHz clock from the ST-LINK, which is fed into the HSE input
-#define HSE_STARTUP_TIMEOUT  100UL     ///< The value is in milliseconds
+#define HSE_VALUE            8000000UL ///< ST-LINK MCO bypass clock
+#define HSE_STARTUP_TIMEOUT  100UL     ///< ms
 #define CSI_VALUE            4000000UL
 #define HSI_VALUE            64000000UL
 #define LSE_VALUE            32768UL
-#define LSE_STARTUP_TIMEOUT  5000UL ///< The value is in milliseconds
+#define LSE_STARTUP_TIMEOUT  5000UL ///< ms
 #define LSI_VALUE            32000UL
-#define EXTERNAL_CLOCK_VALUE 12288000UL ///< The I2S_CKIN clock, which is not connected on this board
+#define EXTERNAL_CLOCK_VALUE 12288000UL ///< Unconnected I2S_CKIN default
 
-#define VDD_VALUE            3300UL ///< The value is in millivolts
-#define TICK_INT_PRIORITY    15UL   ///< The least urgent priority, because the HAL tick only counts milliseconds
+#define VDD_VALUE            3300UL ///< mV
+#define TICK_INT_PRIORITY    15UL   ///< Lowest NVIC priority for TIM6 HAL tick
 #define USE_RTOS             0
 #define USE_SD_TRANSCEIVER   0U
 #define USE_SPI_CRC          0U
@@ -39,7 +37,7 @@
 #include "stm32h7xx_hal_flash.h"
 #include "stm32h7xx_hal_pwr.h"
 
-/// The HAL's parameter checks are compiled out
+/// HAL parameter assertions disabled
 #define assert_param(expr)
 
 #endif // STM32H7XX_HAL_CONF_H_

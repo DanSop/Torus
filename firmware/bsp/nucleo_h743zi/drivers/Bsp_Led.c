@@ -1,5 +1,5 @@
 /// @file
-/// @brief Implements the LED driver with the vendor HAL
+/// @brief STM32H7 HAL GPIO LED driver
 
 // Own header
 #include "Bsp_Led.h"

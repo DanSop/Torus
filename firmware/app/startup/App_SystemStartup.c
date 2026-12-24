@@ -1,5 +1,5 @@
 /// @file
-/// @brief Implements the startup state machine
+/// @brief Two-phase startup state machine implementation
 
 // Own header
 #include "App_SystemStartup.h"
@@ -25,19 +25,18 @@
 #include <stdint.h>
 
 #define LOG_TAG       "startup"
-#define HALT_DELAY_MS 100U // This is long enough for the error message to leave the UART
+#define HALT_DELAY_MS 100U // Wait for UART shift-out before halting
 
 typedef enum StartupState
 {
-    STARTUP_STATE_INIT,   // The Init function of every task is called
-    STARTUP_STATE_START,  // The Start function of every task is called
-    STARTUP_STATE_DONE,   // The startup task deletes itself
-    STARTUP_STATE_FAILED, // The firmware halts. The context of each task shows how far that task got
+    STARTUP_STATE_INIT,   // Run App_TaskRegistry_InitAll()
+    STARTUP_STATE_START,  // Run App_TaskRegistry_StartAll()
+    STARTUP_STATE_DONE,   // Delete startup task
+    STARTUP_STATE_FAILED, // Drain logs and halt; task contexts retain last reached state
 } StartupState_t;
 
 // ---- Private variables ----
 
-// The kernel uses these while the startup task runs
 static Osal_Stack_t g_stack[CFG_TASK_STARTUP_STACK_WORDS];
 static Osal_Task_t g_task;
 
@@ -50,13 +49,12 @@ static StartupState_t NextState(bool isOk, StartupState_t next)
     return next;
 }
 
-// Sends the error message and waits for it to leave the UART, without giving the CPU to the tasks that are already
-// created
+// Drain queued logs synchronously and busy-wait (keeps CPU from yielding to partially started tasks)
 static void SendLogBeforeHalt(void)
 {
     uint32_t startMs = 0U;
 
-    // The console task does not run any more, so the lines that are still queued are sent from here
+    // Console task has not run yet (startup outranks it), so drain directly over polled UART
     while (Srv_Log_SendNext())
     {
     }
