@@ -27,6 +27,8 @@
 #define PLL_OUTPUT_R       2U
 #define PLL_FRACTIONAL_OFF 0U
 
+#define VOLTAGE_TIMEOUT_MS 100U // The core voltage normally settles in well under a millisecond
+
 // ---- Private variables ----
 
 // The cause of the last reset. It is read once, in the Init function
@@ -74,6 +76,22 @@ static const char *ReadResetReason(void)
     return reason;
 }
 
+// Selects the highest core voltage that is available without overdrive, which 400 MHz needs, and waits for it
+static bool VoltageInit(void)
+{
+    uint32_t startMs = 0U;
+
+    __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE1);
+    startMs = HAL_GetTick();
+
+    while (!__HAL_PWR_GET_FLAG(PWR_FLAG_VOSRDY))
+    {
+        if ((HAL_GetTick() - startMs) > VOLTAGE_TIMEOUT_MS) return false;
+    }
+
+    return true;
+}
+
 // Sets the CPU clock to 400 MHz, the bus clock to 200 MHz and every peripheral bus to 100 MHz
 static bool ClockInit(void)
 {
@@ -82,11 +100,7 @@ static bool ClockInit(void)
 
     if (HAL_PWREx_ConfigSupply(PWR_LDO_SUPPLY) != HAL_OK) return false;
 
-    // 400 MHz needs the highest core voltage that is available without overdrive
-    __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE1);
-    while (!__HAL_PWR_GET_FLAG(PWR_FLAG_VOSRDY))
-    {
-    }
+    if (!VoltageInit()) return false;
 
     // The ST-LINK supplies a ready-made clock, so the HSE oscillator is bypassed
     oscillator.OscillatorType = RCC_OSCILLATORTYPE_HSE;
