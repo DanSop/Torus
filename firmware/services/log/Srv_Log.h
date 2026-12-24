@@ -3,8 +3,11 @@
 /// registers
 ///
 /// A line has the form `[   12.345] INFO  startup: console ready`. It contains the seconds since start, the level,
-/// the tag and the message. The level is printed in colour when CFG_LOG_COLOR_ENABLE is set. Any task may log.
-/// Interrupt handlers must not log
+/// the tag and the message. The level is printed in colour when CFG_LOG_COLOR_ENABLE is set.
+///
+/// Logging never waits for the output. The line is formatted straight into a queue, and one task takes the lines out
+/// with Srv_Log_SendNext(). A line that finds the queue full is dropped and counted. Any task may log. Interrupt
+/// handlers must not log
 
 #ifndef SRV_LOG_H_
 #define SRV_LOG_H_
@@ -15,6 +18,7 @@
 // Standard library
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 /// @brief Defines the severity of a line, with the most severe level first
 typedef enum Srv_Log_Level
@@ -29,8 +33,25 @@ typedef enum Srv_Log_Level
 /// @brief Function that receives each finished line. The line ends with a newline and a terminator
 typedef void (*Srv_Log_Sink_t)(const char *line, size_t length);
 
+/// @brief Function that is called after a line has been queued, to wake the task that calls Srv_Log_SendNext()
+/// @warning The function runs in the task that logs, so it must not block
+typedef void (*Srv_Log_Notify_t)(void);
+
 /// @brief Sets the sink that receives the lines. Lines that are logged before this call are dropped
+/// @note Until Srv_Log_StartQueue() is called, each line is sent to the sink at once by the code that logs it. This
+/// is meant for the startup, when only one thread of execution logs
 void Srv_Log_Init(Srv_Log_Sink_t sink);
+
+/// @brief Leaves the lines in the queue from now on, so that logging no longer waits for the sink
+void Srv_Log_StartQueue(Srv_Log_Notify_t notify);
+
+/// @brief Sends the oldest queued line to the sink
+/// @return false if no line was ready
+/// @warning Only one task may call this function
+bool Srv_Log_SendNext(void);
+
+/// @brief Returns the number of lines that were dropped because the queue was full
+uint32_t Srv_Log_DroppedCount(void);
 
 /// @brief Sets the least severe level that is still printed
 void Srv_Log_SetLevel(Srv_Log_Level_t level);

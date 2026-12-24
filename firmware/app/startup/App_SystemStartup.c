@@ -50,10 +50,18 @@ static StartupState_t NextState(bool isOk, StartupState_t next)
     return next;
 }
 
-// Waits for the error message to leave the UART without giving the CPU to the tasks that are already created
-static void WaitBeforeHalt(void)
+// Sends the error message and waits for it to leave the UART, without giving the CPU to the tasks that are already
+// created
+static void SendLogBeforeHalt(void)
 {
-    uint32_t startMs = Osal_TimeMs();
+    uint32_t startMs = 0U;
+
+    // The console task does not run any more, so the lines that are still queued are sent from here
+    while (Srv_Log_SendNext())
+    {
+    }
+
+    startMs = Osal_TimeMs();
 
     while ((Osal_TimeMs() - startMs) < HALT_DELAY_MS)
     {
@@ -82,7 +90,7 @@ static void Run(void *argument)
 
             case STARTUP_STATE_FAILED:
             default:
-                WaitBeforeHalt();
+                SendLogBeforeHalt();
                 Bsp_Mcu_Halt();
         }
     }

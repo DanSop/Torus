@@ -131,6 +131,7 @@ static Srv_Cli_Status_t RunLog(int argc, char *argv[])
     if (argc == 1)
     {
         Srv_Cli_Printf("log level: %s\n", Srv_Log_LevelName(Srv_Log_GetLevel()));
+        Srv_Cli_Printf("lines dropped: %lu\n", (unsigned long)Srv_Log_DroppedCount());
         return SRV_CLI_STATUS_OK;
     }
 

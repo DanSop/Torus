@@ -12,7 +12,8 @@
 #define CFG_LOG_COLOR_ENABLE  1 ///< Setting this to 0 removes the colour codes from the log lines
 #define CFG_DEBUG_TASK_ENABLE 1 ///< Setting this to 0 removes the debug task from the build
 
-#define CFG_LOG_LINE_SIZE 160U ///< The longest log line in bytes. Longer lines are cut
+#define CFG_LOG_LINE_SIZE   160U ///< The longest log line in bytes. Longer lines are cut
+#define CFG_LOG_QUEUE_DEPTH 16U  ///< The number of log lines that can wait for the terminal
 
 #define CFG_CLI_LINE_SIZE     128U ///< The longest command line in bytes, including the terminator
 #define CFG_CLI_HISTORY_DEPTH 8U   ///< The number of command lines that are remembered for the up and down keys
