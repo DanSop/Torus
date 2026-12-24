@@ -20,6 +20,11 @@ OBJCOPY := arm-none-eabi-objcopy
 
 MAKEFLAGS += --no-print-directory
 
+# When "clean" is given together with other targets, they run one after the other in the given order
+ifneq ($(filter clean,$(MAKECMDGOALS)),)
+.NOTPARALLEL:
+endif
+
 empty :=
 space := $(empty) $(empty)
 comma := ,
@@ -42,8 +47,9 @@ ifneq ($(words $(VERSION_PARTS)),3)
 $(error The VERSION file must contain MAJOR.MINOR.PATCH but it contains '$(VERSION)')
 endif
 
-# The commands that do not build anything skip the git queries, which keeps them fast
-ifeq ($(filter help clean format format-check,$(MAKECMDGOALS)),)
+# The git queries are skipped when no target builds anything, which keeps those commands fast
+BUILD_GOALS := $(filter-out help clean format format-check,$(or $(MAKECMDGOALS),all))
+ifneq ($(BUILD_GOALS),)
 GIT_HASH   := $(shell git rev-parse --short=7 HEAD 2>/dev/null)
 GIT_BRANCH := $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null)
 GIT_DATE   := $(shell git log -1 --format=%cs 2>/dev/null)
