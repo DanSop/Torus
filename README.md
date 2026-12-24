@@ -13,7 +13,7 @@ Torus is a reusable firmware base for **Arm Cortex-M4/M7** microcontrollers, bui
 2. Clone the repository with its submodules:
 
 ```sh
-git clone --recurse-submodules <repository url>
+git clone --recurse-submodules https://github.com/DanSop/Torus.git
 cd Torus
 ```
 

@@ -38,7 +38,7 @@ sudo apt install git make clang-format gcc-arm-none-eabi libnewlib-arm-none-eabi
 ## Cloning & building
 
 ```sh
-git clone --recurse-submodules <repository url>
+git clone --recurse-submodules https://github.com/DanSop/Torus.git
 cd Torus
 ./build.sh check                    # Windows: build.bat check
 ./build.sh BOARD=nucleo_h743zi V=1  # Override board or show full commands
