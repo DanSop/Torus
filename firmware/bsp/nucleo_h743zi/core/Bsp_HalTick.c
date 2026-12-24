@@ -18,20 +18,38 @@
 #define TICK_COUNTER_HZ 1000000U
 #define TICK_RATE_HZ    1000U
 
+// A timer runs at a multiple of its bus clock, but never faster than HCLK. The TIMPRE bit selects the multiple
+#define TIMER_CLOCK_FACTOR_TIMPRE_OFF 2U
+#define TIMER_CLOCK_FACTOR_TIMPRE_ON  4U
+
+// ---- Private functions ----
+
+static uint32_t TimerClockHz(void)
+{
+    uint32_t hclkHz  = HAL_RCC_GetHCLKFreq();
+    uint32_t clockHz = HAL_RCC_GetPCLK1Freq() * TIMER_CLOCK_FACTOR_TIMPRE_OFF;
+
+    if (LL_RCC_GetTIMPrescaler() == LL_RCC_TIM_PRESCALER_FOUR_TIMES)
+    {
+        clockHz = HAL_RCC_GetPCLK1Freq() * TIMER_CLOCK_FACTOR_TIMPRE_ON;
+    }
+
+    if (clockHz > hclkHz)
+    {
+        clockHz = hclkHz;
+    }
+
+    return clockHz;
+}
+
 // ---- Public functions ----
 
 HAL_StatusTypeDef HAL_InitTick(uint32_t tickPriority)
 {
     // This replaces the weak SysTick version in the HAL, which calls it from HAL_Init() and after each clock change
-    uint32_t timerClockHz = HAL_RCC_GetPCLK1Freq();
+    uint32_t timerClockHz = TimerClockHz();
 
     if (tickPriority >= (1UL << __NVIC_PRIO_BITS)) return HAL_ERROR;
-
-    // A timer on a divided peripheral bus is clocked at twice the bus frequency
-    if (LL_RCC_GetAPB1Prescaler() != LL_RCC_APB1_DIV_1)
-    {
-        timerClockHz *= 2U;
-    }
 
     BSP_BOARD_TICK_TIMER_CLOCK_ENABLE();
 
