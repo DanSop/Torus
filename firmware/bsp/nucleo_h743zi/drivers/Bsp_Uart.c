@@ -48,6 +48,11 @@ void Bsp_Uart_IrqHandler(void)
         g_rxDroppedBytes++;
     }
 
+    // The framing and noise flags stay set until they are cleared. The bytes are kept, because the command line shows
+    // what it received
+    LL_USART_ClearFlag_FE(BSP_BOARD_CONSOLE_USART);
+    LL_USART_ClearFlag_NE(BSP_BOARD_CONSOLE_USART);
+
     if (LL_USART_IsActiveFlag_RXNE_RXFNE(BSP_BOARD_CONSOLE_USART) != 0U)
     {
         value = LL_USART_ReceiveData8(BSP_BOARD_CONSOLE_USART);
