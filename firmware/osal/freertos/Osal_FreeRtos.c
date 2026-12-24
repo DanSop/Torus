@@ -208,7 +208,10 @@ bool Osal_TaskNotifyWait(uint32_t *bits, uint32_t timeoutMs)
 
     if (isNotified != pdTRUE) return false;
 
-    *bits = pending;
+    if (bits != NULL)
+    {
+        *bits = pending;
+    }
 
     return true;
 }
@@ -386,7 +389,10 @@ bool Osal_EventWait(Osal_Event_t *event, uint32_t flags, bool isAllRequired, uin
         isMet = (matched == flags);
     }
 
-    *received = matched;
+    if (received != NULL)
+    {
+        *received = matched;
+    }
 
     return isMet;
 }

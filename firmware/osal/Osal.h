@@ -114,7 +114,7 @@ void Osal_TaskNotifyFromIsr(Osal_Task_t *task, uint32_t bits);
 
 /// @brief Waits until the calling task has been notified
 /// @param[out] bits Receives the pending notification bits, which are then cleared. It is only written when the
-/// function returns true
+/// function returns true. It can be NULL when the bits are not needed
 /// @param[in] timeoutMs The longest time to wait, or OSAL_WAIT_FOREVER
 /// @return false if the timeout expired first
 bool Osal_TaskNotifyWait(uint32_t *bits, uint32_t timeoutMs);
@@ -222,7 +222,8 @@ void Osal_EventClear(Osal_Event_t *event, uint32_t flags);
 /// @param[in] flags The flags to wait for, within OSAL_EVENT_FLAGS_MASK
 /// @param[in] isAllRequired true waits until all of the flags are set. false waits until any one of them is set
 /// @param[in] timeoutMs The longest time to wait, or OSAL_WAIT_FOREVER
-/// @param[out] received Receives the flags from the requested set that were set
+/// @param[out] received Receives the flags from the requested set that were set. It can be NULL when they are not
+/// needed
 /// @return false if the timeout expired before the flags were set
 bool Osal_EventWait(Osal_Event_t *event, uint32_t flags, bool isAllRequired, uint32_t timeoutMs, uint32_t *received);
 
