@@ -1,22 +1,36 @@
 # Torus
 
-Torus is a reusable STM32 firmware base built on FreeRTOS, GNU Make, and `arm-none-eabi-gcc` (C11).
+Torus is a reusable firmware base for **STM32 Cortex-M4/M7** microcontrollers, built on FreeRTOS, GNU Make, and `arm-none-eabi-gcc` (C11).
 
 - **Static-only**: zero dynamic allocation (`configSUPPORT_DYNAMIC_ALLOCATION=0`, no linker heap, `_sbrk` disabled).
 - **Enforced layering**: per-layer include paths keep ST HAL/CMSIS confined to `firmware/bsp/`.
 - **Console & non-blocking logging**: interrupt-driven UART CLI (line editing, history, tab completion) sharing one terminal with a non-blocking queued logger.
-- **Supported target**: `nucleo_h743zi` (STM32H743ZI, Cortex-M7). Board code is isolated under `firmware/bsp/<board>/`.
+- **Reference board**: `nucleo_h743zi` (STM32H743ZI, Cortex-M7). Board code is isolated under `firmware/bsp/<board>/`.
 
-## Quick start
+## Installation & quick start
 
-Install the toolchain in [docs/setup.md](docs/setup.md), then:
+1. Install the required toolchain (`arm-none-eabi-gcc`, GNU Make, Git, `STM32_Programmer_CLI`, `clang-format`) — see [docs/setup.md](docs/setup.md) for Windows and Linux commands.
+2. Clone the repository with its submodules:
 
 ```sh
 git clone --recurse-submodules <repository url>
 cd Torus
-./build.sh build   # Windows: build.bat build
+```
+
+If already cloned without `--recurse-submodules`, fetch them with:
+
+```sh
+git submodule update --init --recursive
+```
+
+3. Build, check formatting, and flash the reference board:
+
+```sh
+./build.sh check   # Windows: build.bat check
 ./build.sh flash   # Windows: build.bat flash
 ```
+
+### Build commands
 
 Both `build.sh` and `build.bat` forward all arguments to `make` (e.g., `./build.sh BOARD=nucleo_h743zi V=1 build`, `./build.sh clean check`):
 
@@ -30,7 +44,24 @@ Both `build.sh` and `build.bat` forward all arguments to `make` (e.g., `./build.
 | `check` | Run `format-check` then `build` (`-Werror`) |
 | `release` | Verify clean tagged tree, run `check`, and write `SHA256SUMS` |
 
-Build outputs (`.elf`, `.bin`, `.hex`, `.map`, `compile_commands.json`) are written to `build/`.
+Outputs (`.elf`, `.bin`, `.hex`, `.map`, `compile_commands.json`) are written to `build/`.
+
+### Starting a new project from Torus
+
+To reuse Torus as the base for another STM32 project:
+1. Copy the repository and set `PRODUCT` in `Makefile`, reset `VERSION`, and update the boot banner in `firmware/app/console/App_BootScreen.c`.
+2. Add or adapt a board folder under `firmware/bsp/<board>/` and swap the STM32 family HAL/CMSIS submodules if targeting a different family (see the porting checklist in [docs/architecture.md](docs/architecture.md)).
+
+## Submodules
+
+Vendor dependencies are pinned under `firmware/third_party/`:
+
+| Submodule | Path | Pinned tag | Purpose |
+|---|---|---|---|
+| `FreeRTOS-Kernel` | `firmware/third_party/FreeRTOS-Kernel` | `V11.3.3` | RTOS kernel and Cortex-M ports |
+| `cmsis_core` | `firmware/third_party/cmsis_core` | `v5.9.0_20250520` | Arm CMSIS-Core headers |
+| `cmsis_device_h7` | `firmware/third_party/cmsis_device_h7` | `v1.10.8` | STM32H7 device headers, startup `.s`, and `system_stm32h7xx.c` |
+| `stm32h7xx_hal_driver` | `firmware/third_party/stm32h7xx_hal_driver` | `v1.11.7` | STM32H7 HAL and LL peripheral drivers |
 
 ## Repository layout
 

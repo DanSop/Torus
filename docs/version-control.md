@@ -42,7 +42,16 @@ This runs `clang-format --dry-run --Werror` across all non-vendor sources and bu
 
 ## Vendor submodules
 
-ST HAL, CMSIS, and FreeRTOS live as pinned git submodules under `firmware/third_party/`. To bump a submodule to a newer release tag:
+ST HAL, CMSIS, and FreeRTOS live as pinned git submodules under `firmware/third_party/`:
+
+| Submodule | Path | Pinned tag |
+|---|---|---|
+| `FreeRTOS-Kernel` | `firmware/third_party/FreeRTOS-Kernel` | `V11.3.3` |
+| `cmsis_core` | `firmware/third_party/cmsis_core` | `v5.9.0_20250520` |
+| `cmsis_device_h7` | `firmware/third_party/cmsis_device_h7` | `v1.10.8` |
+| `stm32h7xx_hal_driver` | `firmware/third_party/stm32h7xx_hal_driver` | `v1.11.7` |
+
+To bump a submodule to a newer release tag:
 
 ```sh
 cd firmware/third_party/<name>

@@ -35,13 +35,19 @@ Debian / Ubuntu:
 sudo apt install git make clang-format gcc-arm-none-eabi libnewlib-arm-none-eabi
 ```
 
-## Building
+## Cloning & building
 
 ```sh
 git clone --recurse-submodules <repository url>
 cd Torus
 ./build.sh check                    # Windows: build.bat check
 ./build.sh BOARD=nucleo_h743zi V=1  # Override board or show full commands
+```
+
+If already cloned without `--recurse-submodules`, initialize the submodules before building:
+
+```sh
+git submodule update --init --recursive
 ```
 
 - Images (`.elf`, `.bin`, `.hex`, `.map`) are written to `build/`.
