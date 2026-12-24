@@ -51,6 +51,17 @@ HAL_StatusTypeDef HAL_InitTick(uint32_t tickPriority)
     return HAL_OK;
 }
 
+void HAL_SuspendTick(void)
+{
+    // This replaces the weak version in the HAL, which would stop SysTick and with it the RTOS
+    LL_TIM_DisableIT_UPDATE(BSP_BOARD_TICK_TIMER);
+}
+
+void HAL_ResumeTick(void)
+{
+    LL_TIM_EnableIT_UPDATE(BSP_BOARD_TICK_TIMER);
+}
+
 void Bsp_HalTick_IrqHandler(void)
 {
     if (LL_TIM_IsActiveFlag_UPDATE(BSP_BOARD_TICK_TIMER) != 0U)
