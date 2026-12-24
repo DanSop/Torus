@@ -32,14 +32,16 @@ static uint8_t g_txStorage[TX_BUFFER_SIZE];
 static Util_RingBuffer_t g_rxRing;
 static Util_RingBuffer_t g_txRing;
 static volatile uint32_t g_rxDroppedBytes; // A growing value means that the reader is too slow
-static Bsp_Uart_RxCallback_t g_rxCallback;
+static volatile Bsp_Uart_RxCallback_t g_rxCallback;
 
 // ---- Public functions ----
 
 void Bsp_Uart_IrqHandler(void)
 {
-    bool hasNewData = false;
-    uint8_t value   = 0U;
+    // The callback is read once, so that the check and the call below use the same value
+    Bsp_Uart_RxCallback_t callback = g_rxCallback;
+    bool hasNewData                = false;
+    uint8_t value                  = 0U;
 
     // An overrun keeps the interrupt pending until its flag is cleared
     if (LL_USART_IsActiveFlag_ORE(BSP_BOARD_CONSOLE_USART) != 0U)
@@ -80,9 +82,9 @@ void Bsp_Uart_IrqHandler(void)
         }
     }
 
-    if (hasNewData && (g_rxCallback != NULL))
+    if (hasNewData && (callback != NULL))
     {
-        g_rxCallback();
+        callback();
     }
 }
 
