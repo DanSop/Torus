@@ -87,7 +87,8 @@ APP_SOURCES := \
     firmware/app/console/App_ConsoleTask.c \
     firmware/app/console/App_BootScreen.c \
     firmware/app/console/App_ConsoleCommands.c \
-    firmware/app/heartbeat/App_HeartbeatTask.c
+    firmware/app/heartbeat/App_HeartbeatTask.c \
+    firmware/app/debug/App_DebugTask.c
 
 SERVICE_SOURCES := \
     firmware/services/cli/Srv_Cli.c \
@@ -132,7 +133,8 @@ DEFINES :=
 # that it is allowed to depend on. The application code and the service code have no include path to the
 # vendor drivers
 
-APP_INCLUDES     := -Ifirmware/app/main -Ifirmware/app/startup -Ifirmware/app/console -Ifirmware/app/heartbeat
+APP_INCLUDES     := -Ifirmware/app/main -Ifirmware/app/startup -Ifirmware/app/console -Ifirmware/app/heartbeat \
+                    -Ifirmware/app/debug
 CONFIG_INCLUDES  := -Ifirmware/config
 UTIL_INCLUDES    := -Ifirmware/util
 BSP_INCLUDES     := -Ifirmware/bsp/include

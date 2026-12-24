@@ -8,8 +8,9 @@
 #ifndef CFG_APP_H_
 #define CFG_APP_H_
 
-#define CFG_LOG_DEBUG_ENABLE 1 ///< Setting this to 0 removes every SRV_LOG_DEBUG() call from the build
-#define CFG_LOG_COLOR_ENABLE 1 ///< Setting this to 0 removes the colour codes from the log lines
+#define CFG_LOG_DEBUG_ENABLE  1 ///< Setting this to 0 removes every SRV_LOG_DEBUG() call from the build
+#define CFG_LOG_COLOR_ENABLE  1 ///< Setting this to 0 removes the colour codes from the log lines
+#define CFG_DEBUG_TASK_ENABLE 1 ///< Setting this to 0 removes the debug task from the build
 
 #define CFG_LOG_LINE_SIZE 160U ///< The longest log line in bytes. Longer lines are cut
 
@@ -19,5 +20,6 @@
 #define CFG_CLI_OUTPUT_SIZE   160U ///< The longest text in bytes that one Srv_Cli_Printf() call can produce
 
 #define CFG_HEARTBEAT_PERIOD_MS 1000U
+#define CFG_DEBUG_PERIOD_MS     5000U
 
 #endif // CFG_APP_H_

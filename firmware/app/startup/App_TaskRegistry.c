@@ -6,8 +6,12 @@
 
 // Application
 #include "App_ConsoleTask.h"
+#include "App_DebugTask.h"
 #include "App_HeartbeatTask.h"
 #include "App_Task.h"
+
+// Project configuration
+#include "Cfg_App.h"
 
 // Services
 #include "Srv_Log.h"
@@ -46,6 +50,14 @@ static const TaskEntry_t g_tasks[] = {
         .start   = App_HeartbeatTask_Start,
         .context = App_HeartbeatTask_Context,
     },
+#if CFG_DEBUG_TASK_ENABLE
+    {
+        .name    = "debug",
+        .init    = App_DebugTask_Init,
+        .start   = App_DebugTask_Start,
+        .context = App_DebugTask_Context,
+    },
+#endif
 };
 
 // ---- Public functions ----
