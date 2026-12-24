@@ -80,7 +80,7 @@ void Srv_Log_Write(Srv_Log_Level_t level, const char *tag, const char *format, .
 #if CFG_LOG_DEBUG_ENABLE
 #define SRV_LOG_DEBUG(tag, ...) Srv_Log_Write(SRV_LOG_LEVEL_DEBUG, (tag), __VA_ARGS__)
 #else
-#define SRV_LOG_DEBUG(tag, ...)
+#define SRV_LOG_DEBUG(tag, ...) ((void)0)
 #endif
 
 #endif // SRV_LOG_H_
