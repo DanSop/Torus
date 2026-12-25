@@ -25,6 +25,7 @@
 static const Srv_Cli_Command_t *g_commands;
 static size_t g_commandCount;
 static Srv_Cli_Write_t g_write;
+static bool g_isFirstOutput;
 
 // ---- Private functions ----
 
@@ -158,6 +159,8 @@ Srv_Cli_Status_t Srv_Cli_Execute(void)
     const char *usage                = HELP_USAGE;
     int argc                         = 0;
 
+    g_isFirstOutput = true;
+
     if (!SplitWords(Srv_LineEditor_Line(), argv, &argc))
     {
         Srv_Cli_Printf("too many words, the limit is %u\n", (unsigned int)CFG_CLI_ARGS_MAX);
@@ -210,6 +213,12 @@ void Srv_Cli_Printf(const char *format, ...)
     if (length >= sizeof(text))
     {
         length = sizeof(text) - 1U;
+    }
+
+    if (g_isFirstOutput)
+    {
+        g_isFirstOutput = false;
+        g_write("\n", 1U);
     }
 
     g_write(text, length);

@@ -39,6 +39,8 @@
 #define MOVE_TEXT_SIZE 16U
 
 #define TEXT_ERASE_TO_END "\x1b[K"
+#define TEXT_ERASE_BELOW  "\x1b[J"
+#define TEXT_CURSOR_UP    "\x1b[A"
 #define TEXT_CURSOR_LEFT  "\x1b[D"
 #define TEXT_CURSOR_RIGHT "\x1b[C"
 #define TEXT_BELL         "\a"
@@ -61,6 +63,7 @@ static char g_line[CFG_CLI_LINE_SIZE];
 static size_t g_length;
 static size_t g_cursor;
 static bool g_isActive;
+static bool g_isLogAbove;
 
 // Escape-sequence and CRLF decoder state
 static EscapeState_t g_escapeState;
@@ -276,7 +279,7 @@ static void ListMatches(void)
 {
     const char *name = NULL;
 
-    WriteText("\n");
+    WriteText("\n\n");
     for (size_t i = 0U; (name = g_candidate(i)) != NULL; i++)
     {
         if (IsMatch(name))
@@ -285,7 +288,8 @@ static void ListMatches(void)
             WriteText("  ");
         }
     }
-    WriteText("\n");
+    WriteText("\n\n");
+    g_isLogAbove = false;
 }
 
 // Complete first word to longest common prefix, or list matches when ambiguous
@@ -426,7 +430,8 @@ static bool AcceptLine(void)
 {
     g_line[g_length] = '\0';
     HistoryAdd();
-    g_isActive = false;
+    g_isActive   = false;
+    g_isLogAbove = false;
     WriteText("\n");
 
     return true;
@@ -448,6 +453,8 @@ void Srv_LineEditor_Start(void)
     g_historyOffset = 0U;
     g_escapeState   = ESCAPE_NONE;
     g_isActive      = true;
+
+    WriteText("\n");
     Refresh();
 }
 
@@ -495,6 +502,7 @@ bool Srv_LineEditor_Input(char value)
 
         case KEY_CTRL_C:
             WriteText("^C\n");
+            g_isLogAbove = false;
             Srv_LineEditor_Start();
             break;
 
@@ -518,12 +526,22 @@ void Srv_LineEditor_Hide(void)
 {
     if (!g_isActive) return;
 
-    WriteText("\r" TEXT_ERASE_TO_END);
+    WriteText("\r");
+
+    if (g_isLogAbove)
+    {
+        WriteText(TEXT_CURSOR_UP);
+    }
+
+    WriteText(TEXT_ERASE_BELOW);
 }
 
 void Srv_LineEditor_Show(void)
 {
+    g_isLogAbove = true;
+
     if (!g_isActive) return;
 
+    WriteText("\n");
     Refresh();
 }
