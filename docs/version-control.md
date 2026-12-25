@@ -15,9 +15,9 @@ The Makefile combines `VERSION` with git state to produce the version string and
 
 | Tree state | Version string | Image basename |
 |---|---|---|
-| Clean tree on exact tag `v0.5.0` | `0.5.0` | `Torus-v0.5.0-<board>` |
-| Clean tree on any other commit | `0.5.0-g1a2b3c4` | `Torus-v0.5.0-g1a2b3c4-<board>` |
-| Uncommitted changes | `0.5.0-g1a2b3c4-dirty` | `Torus-v0.5.0-g1a2b3c4-dirty-<board>` |
+| Clean tree on exact tag `vX.Y.Z` | `X.Y.Z` | `Torus-vX.Y.Z-<board>` |
+| Clean tree on any other commit | `X.Y.Z-g1a2b3c4` | `Torus-vX.Y.Z-g1a2b3c4-<board>` |
+| Uncommitted changes | `X.Y.Z-g1a2b3c4-dirty` | `Torus-vX.Y.Z-g1a2b3c4-dirty-<board>` |
 
 A bare `X.Y.Z` string guarantees a clean build from the matching annotated tag. Version defines are injected only into `Srv_Version.c` behind a `version.txt` stamp file, so git/version changes recompile a single file. Builds outside a git checkout fall back to `unknown` for git fields.
 
@@ -41,7 +41,7 @@ This runs `clang-format --dry-run --Werror` on all non-vendor sources and builds
    ```
 3. Tag `main` with an annotated tag (tag annotations serve as the changelog; list with `git tag -n`):
    ```sh
-   git tag -a v0.6.0 -m "Summary of changes"
+   git tag -a vX.Y.Z -m "Summary of changes"
    ```
 4. Build release outputs and checksums:
    ```sh
