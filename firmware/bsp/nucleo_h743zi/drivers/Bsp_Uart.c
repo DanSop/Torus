@@ -160,3 +160,11 @@ size_t Bsp_Uart_Read(uint8_t *data, size_t maxLength)
 
     return count;
 }
+
+bool Bsp_Uart_IsTxIdle(void)
+{
+    bool isRingEmpty = (Util_RingBuffer_Count(&g_txRing) == 0U);
+    bool isTxIrqOff  = (LL_USART_IsEnabledIT_TXE_TXFNF(BSP_BOARD_CONSOLE_USART) == 0U);
+    bool isComplete  = (LL_USART_IsActiveFlag_TC(BSP_BOARD_CONSOLE_USART) != 0U);
+    return isRingEmpty && isTxIrqOff && isComplete;
+}

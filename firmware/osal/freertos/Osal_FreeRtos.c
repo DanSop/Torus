@@ -273,7 +273,8 @@ bool Osal_SemCreateCounting(Osal_Sem_t *sem, uint32_t maxCount, uint32_t initial
 
 bool Osal_SemTake(Osal_Sem_t *sem, uint32_t timeoutMs)
 {
-    return xSemaphoreTake(sem->handle, TimeoutTicks(timeoutMs)) == pdTRUE;
+    BaseType_t isTaken = xSemaphoreTake(sem->handle, TimeoutTicks(timeoutMs));
+    return isTaken == pdTRUE;
 }
 
 void Osal_SemGive(Osal_Sem_t *sem)

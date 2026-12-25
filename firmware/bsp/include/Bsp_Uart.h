@@ -40,4 +40,7 @@ void Bsp_Uart_WritePolled(const uint8_t *data, size_t length);
 /// @warning Single reader only
 size_t Bsp_Uart_Read(uint8_t *data, size_t maxLength);
 
+/// @brief Check whether the TX ring is empty and the last byte has left the shift register
+bool Bsp_Uart_IsTxIdle(void);
+
 #endif // BSP_UART_H_

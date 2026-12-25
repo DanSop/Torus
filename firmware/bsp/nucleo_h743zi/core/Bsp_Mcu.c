@@ -127,7 +127,8 @@ static bool ClockInit(void)
     clocks.APB4CLKDivider = RCC_APB4_DIV2;
 
     // 4 wait states cover 200 MHz AXI/HCLK across STM32H7 silicon revisions
-    return HAL_RCC_ClockConfig(&clocks, FLASH_LATENCY_4) == HAL_OK;
+    bool isConfigured = (HAL_RCC_ClockConfig(&clocks, FLASH_LATENCY_4) == HAL_OK);
+    return isConfigured;
 }
 
 // ---- Public functions ----
