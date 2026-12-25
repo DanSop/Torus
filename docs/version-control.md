@@ -1,5 +1,12 @@
 # Version control
 
+## Branches
+
+- `main`: tagged releases only.
+- `dev`: ongoing development for the next version. Short-lived feature branches branch from and merge back into `dev`.
+
+Releases are merged from `dev` into `main` with a merge commit (`--no-ff`) and tagged on `main`. After tagging, `main` is merged back into `dev` so `dev` inherits the release tag in its history.
+
 ## Versioning
 
 Versions follow SemVer (`MAJOR.MINOR.PATCH`) in `VERSION` (`0.x.y` until stable).
@@ -8,9 +15,9 @@ The Makefile combines `VERSION` with git state to produce the version string and
 
 | Tree state | Version string | Image basename |
 |---|---|---|
-| Clean tree on exact tag `v0.4.0` | `0.4.0` | `Torus-v0.4.0-<board>` |
-| Clean tree on any other commit | `0.4.0-g1a2b3c4` | `Torus-v0.4.0-g1a2b3c4-<board>` |
-| Uncommitted changes | `0.4.0-g1a2b3c4-dirty` | `Torus-v0.4.0-g1a2b3c4-dirty-<board>` |
+| Clean tree on exact tag `v0.5.0` | `0.5.0` | `Torus-v0.5.0-<board>` |
+| Clean tree on any other commit | `0.5.0-g1a2b3c4` | `Torus-v0.5.0-g1a2b3c4-<board>` |
+| Uncommitted changes | `0.5.0-g1a2b3c4-dirty` | `Torus-v0.5.0-g1a2b3c4-dirty-<board>` |
 
 A bare `X.Y.Z` string guarantees a clean build from the matching annotated tag. Version defines are injected only into `Srv_Version.c` behind a `version.txt` stamp file, so git/version changes recompile a single file. Builds outside a git checkout fall back to `unknown` for git fields.
 
@@ -26,21 +33,31 @@ This runs `clang-format --dry-run --Werror` on all non-vendor sources and builds
 
 ## Releasing
 
-1. Update `VERSION` and commit.
-2. Tag `HEAD` with an annotated tag (tag annotations serve as the changelog; list with `git tag -n`):
+1. On `dev`, update `VERSION`, run `check`, and commit.
+2. Merge `dev` into `main` with a merge commit:
    ```sh
-   git tag -a v0.4.0 -m "Non-blocking logging and BSP fixes"
+   git checkout main
+   git merge --no-ff dev
    ```
-3. Build release outputs and checksums:
+3. Tag `main` with an annotated tag (tag annotations serve as the changelog; list with `git tag -n`):
+   ```sh
+   git tag -a v0.6.0 -m "Summary of changes"
+   ```
+4. Build release outputs and checksums:
    ```sh
    ./build.sh release   # Windows: build.bat release
+   ```
+5. Merge `main` back into `dev` so `dev` contains the release tag:
+   ```sh
+   git checkout dev
+   git merge main
    ```
 
 `release` fails if the working tree is dirty or `HEAD` is not tagged `v<VERSION>`. On success, `build/` holds the `.elf`, `.bin`, `.hex`, `.map`, and `SHA256SUMS`.
 
 ## Updating vendor submodules
 
-Vendor libraries are pinned to release tags under `firmware/third_party/` (see the table in [README.md](../README.md)). To bump a submodule:
+Vendor libraries are pinned to release tags under `firmware/third_party/` (see the table in [README.md](../README.md)). To bump a submodule on `dev`:
 
 ```sh
 cd firmware/third_party/<name>
