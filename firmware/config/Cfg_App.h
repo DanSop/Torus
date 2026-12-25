@@ -8,7 +8,7 @@
 
 #define CFG_LOG_DEBUG_ENABLE  1 ///< 0 compiles out SRV_LOG_DEBUG() calls
 #define CFG_LOG_COLOR_ENABLE  1
-#define CFG_DEBUG_TASK_ENABLE 1
+#define CFG_DEBUG_TASK_ENABLE 0
 
 #define CFG_LOG_LINE_SIZE   160U ///< Bytes; longer lines are truncated
 #define CFG_LOG_QUEUE_DEPTH 16U
