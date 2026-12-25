@@ -68,7 +68,7 @@ bool App_TaskRegistry_InitAll(void)
     {
         if (!g_tasks[i].init())
         {
-            SRV_LOG_ERROR(LOG_TAG, "the %s task failed to initialise", g_tasks[i].name);
+            SRV_LOG_ERROR(LOG_TAG, "the %s task failed to initialize", g_tasks[i].name);
             return false;
         }
     }

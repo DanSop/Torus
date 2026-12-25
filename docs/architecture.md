@@ -32,7 +32,7 @@ Running `InitAll()` and `StartAll()` from a task rather than before `Osal_Start(
 
 ## Tasks, console, and logging
 
-Every task, stack, semaphore, mutex, queue, timer, and event group is statically allocated (`configSUPPORT_DYNAMIC_ALLOCATION=0`, `_sbrk()` returns `ENOMEM`). Task priorities and stack sizes live in `firmware/config/Cfg_Tasks.h`, and tasks are registered in `firmware/app/startup/App_TaskRegistry.c`. Each application task owns an `App_Task_Context_t` tracking lifecycle state, run count, error count, and last-active timestamp; the `tasks` CLI command prints these alongside FreeRTOS state and stack high-water marks.
+Every task, stack, semaphore, mutex, queue, timer, and event group is statically allocated (`configSUPPORT_DYNAMIC_ALLOCATION=0`, `_sbrk()` fails with `ENOMEM`). Task priorities and stack sizes live in `firmware/config/Cfg_Tasks.h`, and tasks are registered in `firmware/app/startup/App_TaskRegistry.c`. Each application task owns an `App_Task_Context_t` tracking lifecycle state, run count, error count, and last-active timestamp; the `tasks` CLI command prints these alongside FreeRTOS state and stack high-water marks.
 
 Logging is non-blocking. `Srv_Log_Write()` reserves a slot from a fixed ring (`CFG_LOG_QUEUE_DEPTH`) inside a brief critical section, captures the timestamp there to keep line order monotonic, formats straight into the slot (avoiding a line buffer on the caller's stack), and signals `App_ConsoleTask`. When the queue is full, new lines are dropped and counted in `Srv_Log_DroppedCount()` (shown by `log`).
 

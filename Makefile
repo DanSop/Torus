@@ -50,7 +50,7 @@ ifneq ($(BUILD_GOALS),)
 GIT_HASH   := $(shell git rev-parse --short=7 HEAD 2>/dev/null)
 GIT_BRANCH := $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null)
 GIT_DATE   := $(shell git log -1 --format=%cs 2>/dev/null)
-GIT_TAG    := $(shell git describe --tags --exact-match HEAD 2>/dev/null)
+GIT_TAG    := $(shell git describe --exact-match HEAD 2>/dev/null)
 GIT_DIRTY  := $(if $(shell git status --porcelain 2>/dev/null),1,0)
 endif
 
@@ -268,13 +268,14 @@ endif
 define HELP_TEXT
 Usage: build <command>
 
-  build     Build the firmware
-  flash     Build the firmware and then program the board
-  clean     Remove the build folder
-  format    Format the source files with clang-format
-  check     Check the formatting and then build with warnings as errors
-  release   Build the image of a tagged version and write its checksums
-  help      Show this text
+  build         Build the firmware
+  flash         Build the firmware and program the board
+  clean         Remove build/
+  format        Format the source files with clang-format
+  format-check  Check formatting without modifying files
+  check         Check formatting and build with warnings as errors
+  release       Build release images for a tagged version and write checksums
+  help          Show this text
 
 The images are written to build/.
 endef

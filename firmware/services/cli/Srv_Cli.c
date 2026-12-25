@@ -96,6 +96,12 @@ static bool SplitWords(char *line, char *argv[], int *argc)
 
 static void PrintUsage(const char *name, const char *usage)
 {
+    if (usage[0] == '\0')
+    {
+        Srv_Cli_Printf("usage: %s\n", name);
+        return;
+    }
+
     Srv_Cli_Printf("usage: %s %s\n", name, usage);
 }
 
@@ -115,6 +121,13 @@ static Srv_Cli_Status_t RunHelp(int argc, char *argv[])
     }
 
     if (argc != 2) return SRV_CLI_STATUS_USAGE;
+
+    if (strcasecmp(argv[1], HELP_COMMAND) == 0)
+    {
+        PrintUsage(HELP_COMMAND, HELP_USAGE);
+        Srv_Cli_Printf("%s\n", HELP_TEXT);
+        return SRV_CLI_STATUS_OK;
+    }
 
     command = FindCommand(argv[1]);
     if (command == NULL)
@@ -163,7 +176,7 @@ Srv_Cli_Status_t Srv_Cli_Execute(void)
 
     if (!SplitWords(Srv_LineEditor_Line(), argv, &argc))
     {
-        Srv_Cli_Printf("too many words, the limit is %u\n", (unsigned int)CFG_CLI_ARGS_MAX);
+        Srv_Cli_Printf("too many arguments (limit %u)\n", (unsigned int)CFG_CLI_ARGS_MAX);
         return SRV_CLI_STATUS_ERROR;
     }
 

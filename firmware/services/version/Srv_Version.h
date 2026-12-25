@@ -14,7 +14,7 @@ typedef struct Srv_Version_Info
     uint32_t major;
     uint32_t minor;
     uint32_t patch;
-    const char *name;   ///< Full image name (e.g. "Torus-v0.4.0")
+    const char *name;   ///< Product and version name (e.g., "Torus-v0.4.0")
     const char *string; ///< Version string without product prefix
     const char *gitHash;
     const char *gitBranch;
