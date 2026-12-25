@@ -51,7 +51,6 @@ bool App_DebugTask_Init(void)
 {
     g_context.state = APP_TASK_STATE_INIT_START;
     g_context.state = APP_TASK_STATE_INIT_DONE;
-
     return true;
 }
 
@@ -67,11 +66,8 @@ bool App_DebugTask_Start(void)
     };
 
     g_context.state = APP_TASK_STATE_START_START;
-
     if (!Osal_TaskCreate(&def, NULL)) return false;
-
     g_context.state = APP_TASK_STATE_START_DONE;
-
     return true;
 }
 

@@ -1,7 +1,7 @@
 /// @file
 /// @brief Board NVIC setup and vector handler declarations
 ///
-/// SVC_Handler, PendSV_Handler, and SysTick_Handler are provided by FreeRTOS via FreeRTOSConfig.h.
+/// SVC_Handler, PendSV_Handler, and SysTick_Handler are provided by FreeRTOS via FreeRTOSConfig.h
 
 #ifndef BSP_INTERRUPTS_H_
 #define BSP_INTERRUPTS_H_

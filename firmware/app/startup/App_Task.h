@@ -1,7 +1,7 @@
 /// @file
 /// @brief Per-task lifecycle state and basic telemetry
 ///
-/// Single-writer (owning task), multi-reader (registry/CLI). Fields are single 32-bit words for lock-free reads.
+/// Single-writer (owning task), multi-reader (registry/CLI). Fields are single 32-bit words for lock-free reads
 
 #ifndef APP_TASK_H_
 #define APP_TASK_H_

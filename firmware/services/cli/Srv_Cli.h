@@ -1,7 +1,7 @@
 /// @file
 /// @brief Table-driven CLI with built-in `help`, case-insensitive lookup, and interactive line editing
 ///
-/// Feed RX bytes to Srv_Cli_Input() and call Srv_Cli_Execute() when it returns true.
+/// Feed RX bytes to Srv_Cli_Input() and call Srv_Cli_Execute() when it returns true
 
 #ifndef SRV_CLI_H_
 #define SRV_CLI_H_

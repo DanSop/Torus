@@ -229,7 +229,6 @@ uint32_t Osal_TimeMs(void)
 {
     // Widen before multiplying to avoid 32-bit overflow at >1 kHz tick rates
     uint64_t timeMs = ((uint64_t)xTaskGetTickCount() * MS_PER_SECOND) / configTICK_RATE_HZ;
-
     return (uint32_t)timeMs;
 }
 
@@ -247,7 +246,6 @@ void Osal_CriticalExit(uint32_t state)
 bool Osal_MutexCreate(Osal_Mutex_t *mutex)
 {
     mutex->handle = xSemaphoreCreateMutexStatic(&mutex->control);
-
     return mutex->handle != NULL;
 }
 
@@ -264,14 +262,12 @@ void Osal_MutexUnlock(Osal_Mutex_t *mutex)
 bool Osal_SemCreate(Osal_Sem_t *sem)
 {
     sem->handle = xSemaphoreCreateBinaryStatic(&sem->control);
-
     return sem->handle != NULL;
 }
 
 bool Osal_SemCreateCounting(Osal_Sem_t *sem, uint32_t maxCount, uint32_t initialCount)
 {
     sem->handle = xSemaphoreCreateCountingStatic((UBaseType_t)maxCount, (UBaseType_t)initialCount, &sem->control);
-
     return sem->handle != NULL;
 }
 
@@ -296,14 +292,12 @@ void Osal_SemGiveFromIsr(Osal_Sem_t *sem)
 bool Osal_QueueCreate(Osal_Queue_t *queue, void *buffer, size_t itemSize, size_t itemCount)
 {
     queue->handle = xQueueCreateStatic((UBaseType_t)itemCount, (UBaseType_t)itemSize, buffer, &queue->control);
-
     return queue->handle != NULL;
 }
 
 bool Osal_QueueSend(Osal_Queue_t *queue, const void *item, uint32_t timeoutMs)
 {
     BaseType_t isSent = xQueueSend(queue->handle, item, TimeoutTicks(timeoutMs));
-
     return isSent == pdTRUE;
 }
 
@@ -313,14 +307,12 @@ bool Osal_QueueSendFromIsr(Osal_Queue_t *queue, const void *item)
     BaseType_t isSent                    = xQueueSendFromISR(queue->handle, item, &isHigherPriorityTaskWoken);
 
     portYIELD_FROM_ISR(isHigherPriorityTaskWoken);
-
     return isSent == pdTRUE;
 }
 
 bool Osal_QueueReceive(Osal_Queue_t *queue, void *item, uint32_t timeoutMs)
 {
     BaseType_t isReceived = xQueueReceive(queue->handle, item, TimeoutTicks(timeoutMs));
-
     return isReceived == pdTRUE;
 }
 
@@ -336,28 +328,24 @@ bool Osal_TimerCreate(const Osal_TimerDef_t *def)
     timer->callback = def->callback;
     timer->argument = def->argument;
     timer->handle   = xTimerCreateStatic(def->name, period, autoReload, timer, TimerExpired, &timer->control);
-
     return timer->handle != NULL;
 }
 
 bool Osal_TimerStart(Osal_Timer_t *timer)
 {
     BaseType_t isQueued = xTimerStart(timer->handle, 0U);
-
     return isQueued == pdPASS;
 }
 
 bool Osal_TimerStop(Osal_Timer_t *timer)
 {
     BaseType_t isQueued = xTimerStop(timer->handle, 0U);
-
     return isQueued == pdPASS;
 }
 
 bool Osal_EventCreate(Osal_Event_t *event)
 {
     event->handle = xEventGroupCreateStatic(&event->control);
-
     return event->handle != NULL;
 }
 
@@ -372,7 +360,6 @@ bool Osal_EventSetFromIsr(Osal_Event_t *event, uint32_t flags)
     BaseType_t isQueued = xEventGroupSetBitsFromISR(event->handle, (EventBits_t)flags, &isHigherPriorityTaskWoken);
 
     portYIELD_FROM_ISR(isHigherPriorityTaskWoken);
-
     return isQueued == pdPASS;
 }
 

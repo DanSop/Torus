@@ -199,7 +199,6 @@ static void ClearLine(void)
 static const char *HistoryEntry(size_t offset)
 {
     size_t index = (g_historyNewest + CFG_CLI_HISTORY_DEPTH - (offset - 1U)) % CFG_CLI_HISTORY_DEPTH;
-
     return g_history[index];
 }
 

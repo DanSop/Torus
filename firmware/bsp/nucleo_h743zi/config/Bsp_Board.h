@@ -7,14 +7,10 @@
 // Vendor HAL
 #include "stm32h7xx_hal.h"
 
-/// LD1 (green)
-#define BSP_BOARD_LED_HEARTBEAT_PORT GPIOB
+#define BSP_BOARD_LED_HEARTBEAT_PORT GPIOB ///< LD1 (green)
 #define BSP_BOARD_LED_HEARTBEAT_PIN  GPIO_PIN_0
-
-/// LD3 (red)
-#define BSP_BOARD_LED_FAULT_PORT GPIOB
-#define BSP_BOARD_LED_FAULT_PIN  GPIO_PIN_14
-
+#define BSP_BOARD_LED_FAULT_PORT     GPIOB ///< LD3 (red)
+#define BSP_BOARD_LED_FAULT_PIN      GPIO_PIN_14
 #define BSP_BOARD_LED_CLOCK_ENABLE() __HAL_RCC_GPIOB_CLK_ENABLE()
 
 /// ST-LINK VCP (USART3, default APB1 clock; update BSP_BOARD_CONSOLE_CLOCK_HZ() if moving to APB2)

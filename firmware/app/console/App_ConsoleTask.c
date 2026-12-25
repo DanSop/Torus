@@ -38,14 +38,9 @@
 
 static App_Task_Context_t g_context;
 static Osal_Stack_t g_stack[CFG_TASK_CONSOLE_STACK_WORDS];
-
-// Signaled by UART RX ISR and Srv_Log producer notify callback
-static Osal_Sem_t g_wakeSem;
-
+static Osal_Sem_t g_wakeSem; // Signaled by UART RX ISR and Srv_Log producer notify callback
 static char g_prompt[PROMPT_SIZE];
-
-// False until Run() begins (early startup uses polled UART; once running, this task is sole UART writer)
-static bool g_isTaskRunning;
+static bool g_isTaskRunning; // False until Run() begins (early startup uses polled UART)
 
 // ---- Private functions ----
 
@@ -177,11 +172,8 @@ void App_ConsoleTask_EarlyInit(void)
 bool App_ConsoleTask_Init(void)
 {
     g_context.state = APP_TASK_STATE_INIT_START;
-
     if (!Osal_SemCreate(&g_wakeSem)) return false;
-
     g_context.state = APP_TASK_STATE_INIT_DONE;
-
     return true;
 }
 
@@ -197,16 +189,12 @@ bool App_ConsoleTask_Start(void)
     };
 
     g_context.state = APP_TASK_STATE_START_START;
-
     Bsp_Uart_SetRxCallback(OnRxData);
-
     if (!Osal_TaskCreate(&def, NULL)) return false;
 
     // Subsequent tasks in the registry may log concurrently; switch logger to queued mode now
     Srv_Log_StartQueue(OnLogQueued);
-
     g_context.state = APP_TASK_STATE_START_DONE;
-
     return true;
 }
 

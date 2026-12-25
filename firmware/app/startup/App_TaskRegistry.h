@@ -1,7 +1,7 @@
 /// @file
 /// @brief Central application task table for two-phase startup and CLI inspection
 ///
-/// To add a task: implement Init/Start/Context, add a row in App_TaskRegistry.c, and size it in Cfg_Tasks.h.
+/// To add a task: implement Init/Start/Context, add a row in App_TaskRegistry.c, and size it in Cfg_Tasks.h
 
 #ifndef APP_TASK_REGISTRY_H_
 #define APP_TASK_REGISTRY_H_

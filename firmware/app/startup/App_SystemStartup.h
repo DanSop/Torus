@@ -2,7 +2,7 @@
 /// @brief Two-phase startup task (InitAll -> StartAll -> self-delete)
 ///
 /// Runs at CFG_TASK_STARTUP_PRIORITY (highest app priority) so no other task executes before all tasks are started.
-/// Any Init/Start failure drains pending logs and halts via Bsp_Mcu_Halt().
+/// Any Init/Start failure drains pending logs and halts via Bsp_Mcu_Halt()
 
 #ifndef APP_SYSTEM_STARTUP_H_
 #define APP_SYSTEM_STARTUP_H_

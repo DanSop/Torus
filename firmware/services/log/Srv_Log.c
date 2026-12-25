@@ -114,9 +114,7 @@ static bool IsReady(const LogSlot_t *slot)
 {
     uint32_t state = Osal_CriticalEnter();
     bool isReady   = slot->isReady;
-
     Osal_CriticalExit(state);
-
     return isReady;
 }
 

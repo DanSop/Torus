@@ -16,48 +16,41 @@
 void *_sbrk(ptrdiff_t increment)
 {
     errno = ENOMEM;
-
     return SBRK_FAILED;
 }
 
 int _write(int file, const char *data, int length)
 {
     errno = EBADF;
-
     return -1;
 }
 
 int _read(int file, char *data, int length)
 {
     errno = EBADF;
-
     return -1;
 }
 
 int _close(int file)
 {
     errno = EBADF;
-
     return -1;
 }
 
 int _lseek(int file, int offset, int origin)
 {
     errno = EBADF;
-
     return -1;
 }
 
 int _fstat(int file, struct stat *status)
 {
     errno = EBADF;
-
     return -1;
 }
 
 int _isatty(int file)
 {
     errno = EBADF;
-
     return 0;
 }

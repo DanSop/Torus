@@ -59,6 +59,5 @@ uint32_t Util_RingBuffer_Count(const Util_RingBuffer_t *ring)
 {
     // Unsigned wrap-safe difference
     uint32_t count = ring->head - ring->tail;
-
     return count;
 }

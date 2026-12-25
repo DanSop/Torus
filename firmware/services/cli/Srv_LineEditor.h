@@ -1,7 +1,7 @@
 /// @file
 /// @brief VT100/ANSI single-instance line editor with cursor movement, history ring, and first-word tab completion
 ///
-/// Keys: Left/Right/Home/End/Backspace/Delete, Up/Down (history), Tab (completion), Ctrl-A/E/U/C.
+/// Keys: Left/Right/Home/End/Backspace/Delete, Up/Down (history), Tab (completion), Ctrl-A/E/U/C
 
 #ifndef SRV_LINE_EDITOR_H_
 #define SRV_LINE_EDITOR_H_

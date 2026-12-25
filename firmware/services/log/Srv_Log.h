@@ -3,7 +3,7 @@
 ///
 /// Format: `[   12.345] INFO  tag: message` (optional ANSI level colors via CFG_LOG_COLOR_ENABLE).
 /// Producers format directly into a fixed slot queue without blocking; full queues drop and increment
-/// Srv_Log_DroppedCount(). One consumer drains lines via Srv_Log_SendNext(). Task context only (no ISR logging).
+/// Srv_Log_DroppedCount(). One consumer drains lines via Srv_Log_SendNext(). Task context only (no ISR logging)
 
 #ifndef SRV_LOG_H_
 #define SRV_LOG_H_

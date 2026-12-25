@@ -165,6 +165,5 @@ static const Srv_Cli_Command_t g_commands[] = {
 const Srv_Cli_Command_t *App_ConsoleCommands_Get(size_t *count)
 {
     *count = sizeof(g_commands) / sizeof(g_commands[0]);
-
     return g_commands;
 }

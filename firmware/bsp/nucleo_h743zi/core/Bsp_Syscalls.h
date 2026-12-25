@@ -1,7 +1,7 @@
 /// @file
 /// @brief Failing newlib syscall stubs (no heap, no POSIX stdio/filesystem)
 ///
-/// Declared explicitly to satisfy -Wmissing-prototypes.
+/// Declared explicitly to satisfy -Wmissing-prototypes
 
 #ifndef BSP_SYSCALLS_H_
 #define BSP_SYSCALLS_H_

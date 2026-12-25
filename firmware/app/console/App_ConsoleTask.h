@@ -2,7 +2,7 @@
 /// @brief Console task: sole UART writer handling CLI input/output and draining queued log lines
 ///
 /// Uses polled UART TX during early startup before the console task runs, then switches to interrupt-driven TX.
-/// Async log lines hide and redraw any active command prompt automatically.
+/// Async log lines hide and redraw any active command prompt automatically
 
 #ifndef APP_CONSOLE_TASK_H_
 #define APP_CONSOLE_TASK_H_

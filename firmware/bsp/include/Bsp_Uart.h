@@ -1,7 +1,7 @@
 /// @file
 /// @brief Interrupt-driven, ring-buffered console UART driver (RTOS-agnostic)
 ///
-/// Tasks blocking on RX register an ISR callback via Bsp_Uart_SetRxCallback() to signal themselves.
+/// Tasks blocking on RX register an ISR callback via Bsp_Uart_SetRxCallback() to signal themselves
 
 #ifndef BSP_UART_H_
 #define BSP_UART_H_

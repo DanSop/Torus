@@ -2,7 +2,7 @@
 /// @brief Static-allocation OS abstraction layer (tasks, notifications, critical sections, sync primitives, timers)
 ///
 /// All objects are caller-owned and statically backed by Osal_Port.h; creation never allocates from a heap.
-/// Code outside firmware/osal/ must go through this interface rather than calling the kernel directly.
+/// Code outside firmware/osal/ must go through this interface rather than calling the kernel directly
 
 #ifndef OSAL_H_
 #define OSAL_H_
